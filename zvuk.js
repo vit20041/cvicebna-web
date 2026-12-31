@@ -6,8 +6,8 @@ const I={h1:['housle','smycce',.62,-.38,5200,.34],h2:['housle','smycce',.5,-.12,
  r1:['roh','zeste',.56,-.3,3600,.4],r2:['roh','zeste',.56,-.12,3200,.4],r3:['roh','zeste',.56,.1,3000,.4],tb:['trombon','zeste',.47,.3,2600,.32],tu:['tuba','zeste',.72,.18,2200,.22],
  kl:['klavir','klavir',.92,-.06,9000,.2],pz:['pizz','bas',1.4,.08,5000,.12],ha:['harfa','harfa',.6,-.42,9000,.36],bi:['bici','bici',.62,.05,14000,.1],vz:['trombon','vzor',.95,0,4600,.2],vr:['roh','vzor',.95,0,4600,.2],me:['bici','metronom',.9,0,16000,0]};
 const SKUPINY={smycce:'Smyčce',zeste:'Žestě',klavir:'Klavír',harfa:'Harfa',bas:'Kontrabas',bici:'Bicí',vzor:'Vzorový part',metronom:'Metronom'};
-const STYLY={smycce:['smycce','bas','bici'],zeste:['zeste','bici'],klavir:['klavir','bas','bici'],orchestr:['smycce','zeste','harfa','bas','bici']};
-const SOUB={smycce:['housle','viola','celo','kb','pizz'],zeste:['roh','trombon','tuba'],klavir:['klavir','pizz','bici'],orchestr:['housle','viola','celo','kb','pizz','roh','harfa']};
+const STYLY={smycce:['smycce','bas','bici'],zeste:['zeste','bici'],klavir:['klavir','bas','bici'],orchestr:['smycce','zeste','harfa','bas','bici'],metronom:['bici']};
+const SOUB={smycce:['housle','viola','celo','kb','pizz'],zeste:['roh','trombon','tuba'],klavir:['klavir','pizz','bici'],orchestr:['housle','viola','celo','kb','pizz','roh','harfa'],metronom:['bici']};
 let HL=null;const BUF={},SL={};
 async function hlava(){return HL=HL||await(await fetch('zvuky/banka.json')).json()}
 async function nacti(k,hlas){if(BUF[k])return BUF[k];if(SL[k])return SL[k];return SL[k]=(async()=>{try{await hlava();const r=await fetch('zvuky/'+k+'.mp3');if(!r.ok)throw Error('Zvuk '+k+' se nestáhl');const d=await r.arrayBuffer();hlas&&hlas(k);
@@ -32,7 +32,7 @@ class Stul{constructor(ctx,mix){this.ctx=ctx;this.mix=mix;const c=ctx.createDyna
  ticho(rel=.12){for(const o of this.ziv)try{o.konec(this.ctx.currentTime,rel)}catch(e){}}}
 
 /* Aranže: z akordů a hlasů udělá události {b,d,k,m,c,v,at,re} (doby jsou ve čtvrtích) */
-function aranz(u,sm,cv,styl,cist,spq){const ak=sm?u.akS:u.ak,hl=sm?u.hlS:u.hl,E=[],C=c=>cist?c:0,mer=cv.takt[0]*4/cv.takt[1],del=sm?u.delS:u.del;
+function aranz(u,sm,cv,styl,cist,spq){if(styl==='metronom')return[];const ak=sm?u.akS:u.ak,hl=sm?u.hlS:u.hl,E=[],C=c=>cist?c:0,mer=cv.takt[0]*4/cv.takt[1],del=sm?u.delS:u.del;
  const add=(k,b,d,m,c,v,at,re)=>{if(d>0&&b<del-1e-6)E.push({b,d:Math.min(d,del-b),k,m,c:C(c),v,at,re})};
  const pomalu=Math.min(1,spq*2),AT=Math.min(.34,.16+.18*pomalu*.6),RE=.55,vlna=b=>{const p=(b%(mer*2))/(mer*2);return .9+.1*Math.sin(Math.PI*p)};
  // držené hlasy: společné tóny se váží
@@ -74,7 +74,7 @@ class Hrac{constructor(ctx,mix,na){this.ctx=ctx;this.st=new Stul(ctx,mix);this.n
  usek(k,od=0){const S=this.S,u=S.U[k],sm=this.vol.smycka&&S.U.length>0,E=[],cv=S.cv,ceka=S.vol.navaz==='ceka'&&u.navic&&!sm;this.k=k;const del=sm?u.delS:u.del;
   for(const e of aranz(u,sm,cv,this.vol.styl,this.vol.cist,this.spq())){let{b,d}=e;if(b+d<=od+1e-6)continue;if(b<od){if(!I[e.k]||!['smycce','zeste','bas'].includes(I[e.k][1])||e.k==='pz'||e.od)continue;d-=od-b;b=od}E.push({...e,b,d,typ:'ton'})}
   let b0=0;const ak=sm?u.akS:u.ak,vk=Hudba.NASTROJE[S.vol.nastroj].pol==='snizec'||S.vol.nastroj==='tuba'?'vz':'vr';u.takty.forEach((t,ti)=>{let pv=null;t.noty.forEach(o=>{const b=b0+o.t;if(!o.pauza&&b>=od-1e-6){E.push({typ:'nota',b,id:`n${k}_${o.i}`});if(pv)pv.d+=o.d;else{const h={typ:'ton',b,d:o.stac?o.d*.55:o.d,k:vk,m:o.m,c:this.vol.cist?Hudba.centy(u,o.m,b,ak):0,v:.8,at:.03,re:.09,l:1};E.push(h);pv=o.vaz?h:null}if(!o.vaz)pv=null}});b0+=t.del});
-  const kr=cv.takt[1]===8?.5:1;for(let b=0,i=0;b<del-1e-6;b+=kr,i++)if(b>=od-1e-6){const m=b%S.delT;E.push({typ:'ton',b,d:.3,k:'me',m:m<1e-6?'klik1':'klik',c:0,v:m<1e-6?1:cv.takt[1]===8&&Math.abs(m-1.5)>.01?.45:.7,at:0,re:.05});}
+  const kr=cv.takt[1]===8?.5:1;for(let b=0,i=0;b<del-1e-6;b+=kr,i++)if(b>=od-1e-6){const m=b%S.delT;E.push({typ:'ton',b,d:.3,k:this.vol.styl==='metronom'?'bi':'me',l:1,m:m<1e-6?'klik1':'klik',c:0,v:m<1e-6?1:cv.takt[1]===8&&Math.abs(m-1.5)>.01?.45:.7,at:0,re:.05});}
   {let b=0;for(const t of u.takty){if(b>=od-1e-6&&b<del-1e-6)E.push({typ:'takt',b,k});b+=t.del}for(;b<del-1e-6;b+=S.delT)if(b>=od-1e-6)E.push({typ:'takt',b,k})}
   for(let b=Math.ceil(od*2)/2;b<del;b+=.5)E.push({typ:'nic',b});
   if(ceka)E.push({typ:'cekej',b:u.delN});E.push({typ:'konec',b:del});
@@ -91,7 +91,7 @@ class Hrac{constructor(ctx,mix,na){this.ctx=ctx;this.st=new Stul(ctx,mix);this.n
   else if(e.typ==='cekej'){this.ceka=true;const n=this.S.U[this.k+1];this.fr.push({t,typ:'ceka',k:this.k+1});this.drz=this.akordDrz(n,t+.05)}
   else if(e.typ==='konec'){for(const o of this.off)o.o.konec(t,o.re);const U=this.S.U;let n=this.vol.smycka?this.k:this.k+1;if(n>=U.length){this.hraje=false;this.fr.push({t:t+.3,typ:'konec'});return}this.usek(n)}}
  dyn(b){const cv=this.S.cv;if(!cv.melodie)return 1;let q=0,r=.92;const V={ppp:.55,pp:.64,ff:1.2,fff:1.25,p:.72,mp:.84,mf:.95,f:1.12,fz:1.15,fp:1};const u=this.S.U[0];if(!u.dy){u.dy=[];let z=0;for(const t of u.takty){for(const o of t.noty)if(o.dyn)u.dy.push([z+o.t,V[o.dyn]]);z+=t.del}}for(const[x,v]of u.dy)if(x<=b+1e-6)r=v;return r}
- akordDrz(u,t){const h=u.hl[0],c=x=>this.vol.cist?x:0,A=this.vol.A,L=[],s=this.vol.styl;const p=s==='zeste'?['tb','r3','r2','r1','tu']:['ce','va','h2','h1','kb'];h.v.forEach((m,i)=>L.push(this.st.ton(p[i],m,c(h.cv[i]),t,.75,.35,A)));L.push(this.st.ton(p[4],h.b,c(h.cb),t,.85,.3,A));if(s==='klavir'&&!BUF.viola){[h.b,...h.v].forEach((m,i)=>L.push(this.st.ton('kl',m,c(i?h.cv[i-1]:h.cb),t+i*.04,.6,0,A)))}return L.filter(Boolean)}
+ akordDrz(u,t){if(this.vol.styl==='metronom')return[];const h=u.hl[0],c=x=>this.vol.cist?x:0,A=this.vol.A,L=[],s=this.vol.styl;const p=s==='zeste'?['tb','r3','r2','r1','tu']:['ce','va','h2','h1','kb'];h.v.forEach((m,i)=>L.push(this.st.ton(p[i],m,c(h.cv[i]),t,.75,.35,A)));L.push(this.st.ton(p[4],h.b,c(h.cb),t,.85,.3,A));if(s==='klavir'&&!BUF.viola){[h.b,...h.v].forEach((m,i)=>L.push(this.st.ton('kl',m,c(i?h.cv[i-1]:h.cb),t+i*.04,.6,0,A)))}return L.filter(Boolean)}
  dal(){if(!this.ceka)return;const t=this.ctx.currentTime+.1;for(const o of this.drz||[])o.konec(t+.05,.5);this.drz=null;this.ceka=false;this.T=t;const S=this.S,cv=S.cv,n=cv.takt[1]===8?.5:1,q=this.spq();for(let b=0,i=0;b<S.delT-1e-6;b+=n,i++)this.st.ton('bi',i?'klik':'klik1',0,t+b*q,cv.takt[1]===8&&i%3?.5:1.1,0,440);this.tik()}
  zastav(tise){this.hraje=false;this.ceka=false;this.fr=[];this.off=[];this.drz=null;this.st.ticho(tise?.08:.3)}
  ladit(u,zap){if(this.lad){for(const o of this.lad)o.konec(this.ctx.currentTime,.5);this.lad=null}if(!zap)return;const c=this.vol.cist?2:0,A=this.vol.A,m=(Hudba.midi(u.ton)%12)+36,t=this.ctx.currentTime+.03,y=[];const z=BUF.viola?['kb','ce','va','h2']:['tu','tb','r2','r1'];[[m>45?m-12:m,0],[m+12,0],[m+19,c],[m+24,0]].forEach(([x,k],i)=>y.push(this.st.ton(z[i],x,k,t,.9,.3,A)));this.lad=y.filter(Boolean)}}
