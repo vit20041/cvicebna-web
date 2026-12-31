@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cvičebna s doprovodem</title>
+<meta name="claude:search" content="Cvičební přehrávač pro trombon a baskřídlovku, rozdělený podle publikací. Začíná retními vázáními. Ke každému cvičení hraje plný doprovod ze skutečných vzorků (smyčce, žestě, klavír s kontrabasem, orchestr), ukazuje běžící noty a praktické rady. Volí se nástroj, klíč, tempo, čisté nebo temperované ladění, bordun a návaznost poloh. Kobaltové záhlaví, bílé noty, ovládání dole pro telefon.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="ikona-180.png"><link rel="icon" href="ikona-192.png"><meta name="theme-color" content="#2440d8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cvičebna"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1130);--ink:light-dark(#11163a,#eef0ff);--tich:light-dark(#5a608a,#a9b0dc);--cara:light-dark(#dcdff2,#2b3268);--kob:light-dark(#2440d8,#2a3fc0);--kob2:light-dark(#1b31ab,#1e2f96);--ak:light-dark(#2440d8,#93a3ff);--kor:#ff5a3c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 "Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;padding-bottom:calc(var(--dolu,150px) + 16px)}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--kor);outline-offset:2px}[hidden]{display:none!important}
+.o{max-width:1040px;margin:auto;padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+h1,h2,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--kob);color:#fff;padding-top:max(8px,env(safe-area-inset-top))}
+.hor{display:flex;align-items:center;gap:8px;padding-bottom:8px}.hor button{height:44px;border-radius:8px;background:var(--kob2);padding:0 14px;font-weight:600;white-space:nowrap}
+#pub{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis}#kdo{max-width:42%;overflow:hidden;text-overflow:ellipsis}
+.cast{display:flex;gap:4px;background:var(--kob2);border-radius:10px;padding:4px}
+.cast button{flex:1;height:42px;border-radius:7px;font-weight:600;color:#fff}.cast button[aria-pressed=true]{background:#fff;color:#1b31ab}
+.cvr{display:grid;grid-template-columns:48px 1fr 48px;gap:6px;padding:8px 0}.cvr>button{min-height:56px;border-radius:8px;background:var(--kob2);display:grid;place-items:center}.cvr svg{width:24px;fill:currentColor}
+#nazev{display:flex;align-items:center;gap:12px;text-align:left;padding:6px 14px;justify-content:start;background:#fff;color:#11163a;grid-template-columns:none}#nazev b{font-size:27px;line-height:1;color:#2440d8;flex:none}#nazev span{font-weight:700;font-size:19px;line-height:1.12;flex:1}#nazev small{display:block;font-weight:500;font-size:14px;color:#4b527f}#nazev i{flex:none;width:0;border:7px solid transparent;border-top:9px solid #2440d8;margin-top:7px}
+.vyb{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:6px;padding-bottom:12px}.vyb select{width:100%;height:48px;border:0;border-radius:8px;background:#fff;color:#11163a;font-weight:600;padding:0 4px 0 8px;text-overflow:ellipsis;font-size:16px}
+</style>
+<header><div class="o"><div class="hor"><button id="pub"></button><button id="kdo"></button></div><div class="cast" id="cast" role="group" aria-label="Část publikace"></div>
+<div class="cvr"><button id="cp" aria-label="Předchozí cvičení"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button id="nazev" aria-haspopup="dialog"><b></b><span></span><i></i></button><button id="cd" aria-label="Další cvičení"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button></div>
+<div class="vyb"><select id="nastroj" aria-label="Nástroj"></select><select id="klic" aria-label="Klíč"></select><select id="tonina" aria-label="Tónina"></select></div></div></header>
+<style>
+#papir{background:#fff;color:#0c1030;position:relative;min-height:190px;border-bottom:1px solid var(--cara)}
+#noty{position:relative;max-width:1040px;margin:auto;padding:10px 8px 14px;-webkit-user-select:none;user-select:none}
+#noty svg{display:block;width:100%;height:auto;overflow:visible}
+#noty g.harm{fill:#2440d8;color:#2440d8}#noty g.fing{fill:#0c1030}
+#noty .ted,#noty .ted *{fill:#e23a1a!important;stroke:#e23a1a}
+#pas{position:absolute;background:#2440d81c;border-radius:6px;pointer-events:none;transition:left .12s,top .12s,width .12s}
+#zpr{padding:34px 16px;text-align:center;color:#454b78;font-weight:600}
+</style>
+<div id="papir"><div id="noty"><div id="pas" hidden></div><div id="svg"></div></div><p id="zpr" role="status">Připravuju noty…</p></div>
+<div id="tisk"></div>
+<main class="o">
+<style>
+.vel{width:100%;min-height:50px;margin-top:16px;border-radius:8px;border:2px solid var(--ak);color:var(--ak);font-weight:700}main h2{font-size:24px;line-height:1.1;font-weight:700;padding:26px 0 8px}
+#rady{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:4px 32px;margin:0}#rady div{padding:8px 0;border-top:1px solid var(--cara)}#rady dt{font-weight:700;color:var(--ak)}#rady dd{margin:0;max-width:62ch}
+</style>
+<button id="jak" class="vel">Jak to šlo? Zapsat zpětnou vazbu</button><h2>Rady k cvičení</h2><dl id="rady"></dl>
+<style>
+.sk{padding:10px 0}.sk>span{display:block;font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;min-height:46px;padding:4px 14px;border-radius:8px;border:2px solid var(--cara);font-weight:600;line-height:1.15}.seg button[aria-pressed=true]{background:var(--kob);border-color:var(--kob);color:#fff}
+.sk small{display:block;color:var(--tich);font-size:15px;padding-top:6px;max-width:66ch;line-height:1.35}
+.dva{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:36px}
+.krok{display:flex;align-items:center;gap:10px}.krok button{width:46px;height:46px;border-radius:50%;border:2px solid var(--cara);font-size:23px;line-height:1}.krok output{min-width:84px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+#mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));column-gap:36px}#mix label{display:grid;grid-template-columns:124px 1fr 44px;align-items:center;gap:10px;font-weight:600}#mix output{text-align:right;font-variant-numeric:tabular-nums;color:var(--tich)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:none;margin:0;touch-action:pan-y;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ak) var(--h,50%),var(--cara) 0)}input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--ak) var(--h,50%),var(--cara) 0)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--bg);border:6px solid var(--ak);margin-top:-10px}input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--bg);border:6px solid var(--ak)}
+footer{color:var(--tich);font-size:15px;padding:24px 0;max-width:70ch}footer p{padding-bottom:8px}footer button{text-decoration:underline;color:var(--ink);min-height:44px}
+</style>
+<h2>Doprovod</h2>
+<div class="dva"><div class="sk"><span>Zvuk</span><div class="seg" id="styl"></div></div>
+<div class="sk"><span>Harmonie</span><div class="seg" id="harm"></div><small id="harmp"></small></div>
+<div class="sk" id="navazs"><span>Mezi polohami</span><div class="seg" id="navaz"></div><small id="navazp"></small></div>
+<div class="sk" id="polohys"><span>Rozsah sekvence</span><div class="seg" id="polohy"></div></div>
+<div class="sk" id="verzes"><span>Verze melodie</span><div class="seg" id="verze"></div></div>
+<div class="sk"><span>Ladění</span><div class="seg" id="lad"></div><small id="ladp"></small></div>
+<div class="sk"><span>Výška a¹</span><div class="krok"><button id="am" aria-label="Níž">−</button><output id="ao"></output><button id="ap" aria-label="Výš">+</button></div></div>
+<div class="sk"><span>Zapnout</span><div class="seg" id="zap"></div></div>
+<div class="sk"><span>Velikost not</span><div class="krok"><button id="vm" aria-label="Zmenšit noty">−</button><output id="vo"></output><button id="vp" aria-label="Zvětšit noty">+</button></div></div></div>
+<h2>Hlasitost</h2><div id="mix"></div>
+<style>#uroven{display:grid;gap:8px;max-width:560px}#uroven div{display:grid;grid-template-columns:88px 1fr 64px;align-items:center;gap:10px}#uroven u{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--ak) var(--p),var(--cara) 0)}#uroven span:last-child{text-align:right;font-variant-numeric:tabular-nums}#zaznamy{list-style:none;margin:12px 0 0;padding:0}#zaznamy li{padding:9px 0;border-top:1px solid var(--cara);line-height:1.35}#zaznamy small{display:block;color:var(--tich);font-size:15px}</style>
+<section id="postups"><h2>Můj postup</h2><div id="uroven"></div><ul id="zaznamy"></ul></section>
+<section id="stahs"><h2>Do zařízení</h2><div class="seg"><button id="st1">Stáhnout pro hraní bez internetu</button><button id="st2">Uložit doprovod jako zvuk</button><button id="st3">Vytisknout noty nebo uložit PDF</button></div><div class="sk"><small id="stp">Aplikaci si můžeš dát na plochu: na iPhonu a iPadu v Safari přes Sdílet a „Přidat na plochu“, na Androidu v Chromu přes nabídku a „Instalovat aplikaci“.</small></div></section>
+<footer><button id="vych">Vrátit vše na výchozí</button><p>Klepnutím do not začneš od toho místa. Na klávesnici nebo pedálu: mezerník hraje a zastavuje, šipky doprava a doleva mění polohu, Page Down pokračuje na další.</p><p>Akordové značky jsou mezinárodní: B♭ je naše B, samotné B je naše H. Čísla nad notami jsou polohy, V je kvartový ventil, ♯ znamená o kousek blíž, ♭ o kousek dál.</p><p><span id="zdroj"></span> Doprovody a rady vznikly pro tenhle přehrávač, noty jsou jen pro vlastní cvičení. Zvuky: VSCO 2 CE (CC0), klavír a bicí MuseScore_General (MIT). Sazba: Verovio (LGPL).</p></footer>
+</main>
+<style>
+#lista{position:fixed;z-index:9;left:0;right:0;bottom:0;background:var(--kob2);color:#fff;padding-bottom:env(safe-area-inset-bottom)}
+#lista .o{display:grid;grid-template-columns:1fr auto 1fr;grid-template-areas:"kde kde kde" "tempo hraj vpravo";align-items:center;gap:6px 10px;padding-block:8px 10px}
+#kde{grid-area:kde;display:flex;align-items:center;justify-content:center;gap:4px}#kde button{width:52px;height:44px;border-radius:8px;display:grid;place-items:center;background:#ffffff1f}#kde svg,#hraj svg{fill:currentColor}#kde svg{width:22px}
+#kdet{flex:1;max-width:340px;text-align:center;font-weight:700;font-size:20px;line-height:1.1}
+#hraj{grid-area:hraj;width:72px;height:72px;border-radius:50%;background:var(--kor);color:#fff;display:grid;place-items:center}#hraj svg{width:34px}#hraj:disabled{opacity:.55}
+.tmp{grid-area:tempo;display:flex;align-items:center;justify-content:flex-end;gap:2px}.tmp button{width:46px;height:52px;font-size:28px;line-height:1;border-radius:8px;background:#ffffff1f}#to{min-width:66px;text-align:center;font-weight:700;font-size:22px;line-height:1.05;background:none!important;width:auto!important;font-variant-numeric:tabular-nums}#to small{display:block;font-size:13px;font-weight:500}
+.vpr{grid-area:vpravo;display:flex;gap:6px}.vpr button{height:52px;flex:0 1 58px;border-radius:8px;background:#ffffff1f;font-weight:600;font-size:14px;letter-spacing:-.01em;line-height:1.1;padding:0 3px}.vpr button{display:grid;place-items:center;align-content:center}.vpr svg{width:26px;fill:currentColor}.vpr span{display:none}.vpr button[aria-pressed=true]{background:#fff;color:#1b31ab}
+#dalsi{position:fixed;z-index:10;inset:0;width:100%;display:grid;align-items:end;padding:0 0 calc(var(--dolu,150px));background:linear-gradient(#0d113000 45%,#0d1130b8)}#dalsi b{display:block;background:var(--kor);color:#fff;padding:20px 16px;font-size:23px;line-height:1.15}#dalsi span{display:block;font-size:17px;font-weight:500}
+@media(max-width:380px){.tmp button{width:38px}#to{min-width:56px}}
+@media(min-width:900px) and (min-height:521px){#lista .o{grid-template-areas:"kde hraj tempo vpravo";grid-template-columns:1fr auto auto 1fr}}
+@media(max-height:520px) and (orientation:landscape){
+body{padding-bottom:12px;padding-right:calc(150px + env(safe-area-inset-right))}.o{padding-inline-end:12px}
+header{padding-top:6px}header .o{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px}header .o>*{flex:none}.hor{order:4;padding:0}.cvr{order:1;padding:0;grid-template-columns:44px 280px 44px}.cvr>button{min-height:46px}#nazev{padding:2px 10px}#nazev span{font-size:16px}#nazev small{display:none}#nazev b{font-size:22px}.cast{order:2}.cast button{padding:0 12px;height:38px}.vyb{order:3;padding:0;grid-template-columns:180px 160px 130px}.vyb select{height:44px}#pub,#kdo{max-width:200px}
+#noty{padding-block:2px 6px}
+#lista{left:auto;top:0;width:calc(150px + env(safe-area-inset-right));padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0;overflow-y:auto}
+#lista .o{min-height:100%;padding:8px;gap:6px;grid-template-columns:1fr;grid-template-areas:"kde" "hraj" "tempo" "vpravo";align-content:space-evenly;justify-items:center}
+#kde{flex-wrap:wrap;gap:6px}#kdet{order:-1;flex:1 0 100%;font-size:17px}#kde button{width:62px;height:42px}#hraj{width:68px;height:68px}.tmp{gap:0}.tmp button{width:38px;height:44px}#to{min-width:54px;font-size:20px}.vpr{width:100%}.vpr button{flex:1;height:44px;font-size:14px}
+#dalsi{padding:0;right:auto;width:calc(100% - 150px - env(safe-area-inset-right));background:linear-gradient(#0d113000 60%,#0d1130b8)}#dalsi b{padding:12px 16px;font-size:20px}}
+@media(min-width:680px) and (min-height:521px){.vpr span{display:block}.vpr svg{width:20px}#kdet{font-size:23px}#noty{max-width:none;padding-inline:20px}#papir{min-height:300px}.vpr button{font-size:16px;flex-basis:96px}.tmp button{width:56px}#to{font-size:26px;min-width:84px}}
+@media(min-width:960px) and (min-height:521px) and (orientation:landscape){
+body{padding-bottom:20px;padding-right:calc(196px + env(safe-area-inset-right))}header .o{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;max-width:none}.hor{grid-column:1/-1}.cast{align-self:center}.cvr{padding:6px 0;grid-row:3;grid-column:1}.vyb{align-self:center;grid-row:3;grid-column:2;padding:0}.cast{grid-column:1/-1}.cast button{height:46px}
+#lista{left:auto;top:0;width:calc(196px + env(safe-area-inset-right));padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;overflow-y:auto}
+#lista .o{min-height:100%;padding:18px 14px;gap:18px;grid-template-columns:1fr;grid-template-areas:"kde" "hraj" "tempo" "vpravo";align-content:center;justify-items:center}
+#kde{flex-wrap:wrap;gap:8px}#kdet{order:-1;flex:1 0 100%;font-size:23px;padding-bottom:4px}#kde button{width:80px;height:56px}#hraj{width:104px;height:104px}#hraj svg{width:46px}.tmp button{width:50px;height:60px}#to{min-width:64px}.vpr{width:100%;flex-direction:column}.vpr button{flex:none;height:62px;font-size:17px}
+#dalsi{padding:0;right:auto;width:calc(100% - 196px - env(safe-area-inset-right));background:linear-gradient(#0d113000 65%,#0d1130b8)}#dalsi b{font-size:30px;padding:26px 20px}}
+body.pult header,body.pult main{display:none}body.pult #papir{min-height:100dvh}body.pult #noty{padding-top:max(10px,env(safe-area-inset-top))}
+#tisk{display:none}@media print{header,main,#papir,#lista,dialog,#vs{display:none!important}body{padding:0!important;background:#fff;color:#000}#tisk{display:block}#tisk h2{margin:0;font-size:22px}#tisk p{margin:0 0 6px;font-size:14px}#tisk div{break-after:page}#tisk div:last-child{break-after:auto}#tisk svg{width:100%;height:auto;display:block}}
+</style>
+<button id="dalsi" hidden><b>Klepni kamkoli a pokračuj<span id="dalsit"></span></b></button>
+<div id="lista"><div class="o"><div id="kde"><button id="pp" aria-label="Předchozí poloha"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><div id="kdet" aria-live="polite"></div><button id="pd" aria-label="Další poloha"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button></div>
+<div class="tmp"><button id="tm" aria-label="Pomaleji">−</button><button id="to" aria-label="Vrátit původní tempo"></button><button id="tp" aria-label="Rychleji">+</button></div>
+<button id="hraj" aria-label="Přehrát"><svg viewBox="0 0 24 24"><path id="ik" d="M7 4l14 8-14 8z"/></svg></button>
+<div class="vpr"><button id="smy" aria-pressed="false" aria-label="Opakovat"><svg viewBox="0 0 24 24"><path d="M7 7h9V4l5 4.5L16 13v-3H7a3 3 0 0 0 0 6h1v3H7A6 6 0 0 1 7 7zm4 9h7a2 2 0 0 0 1.6-.8l2 2A5 5 0 0 1 18 19h-7z"/></svg><span>Opakovat</span></button><button id="lad1" aria-pressed="false" aria-label="Ladicí tón"><svg viewBox="0 0 24 24"><path d="M6 2h2.6v8.5a3.4 3.4 0 0 0 6.8 0V2H18v8.5a6 6 0 0 1-4.7 5.9V22h-2.6v-5.6A6 6 0 0 1 6 10.500z"/></svg><span>Ladicí tón</span></button><button id="plt" aria-pressed="false" aria-label="Jen noty"><svg viewBox="0 0 24 24"><path d="M3 9V3h6v2.500H5.500V9zM15 3h6v6h-2.500V5.500H15zM3 15h2.500v3.500H9V21H3zm15.500 0H21v6h-6v-2.500h3.500z"/></svg><span>Jen noty</span></button></div></div></div>
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(100%,680px);max-width:100%;max-height:92dvh;border-radius:16px 16px 0 0;margin:auto auto 0;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#0d1130a6}
+.dh{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:10px;padding:14px 16px 10px;z-index:1}.dh h2{flex:1;margin:0;font-size:24px;line-height:1.1}.dh button{width:46px;height:46px;border-radius:50%;border:2px solid var(--cara);font-size:20px}
+.dt{padding:0 16px max(20px,env(safe-area-inset-bottom))}.dt h3{font-size:16px;margin:18px 0 4px;color:var(--tich)}
+.pol{display:grid;grid-template-columns:58px 1fr auto;align-items:center;gap:8px;width:100%;min-height:50px;text-align:left;border-top:1px solid var(--cara);padding:5px 4px;line-height:1.2}.pol b{font-size:20px;color:var(--ak)}.pol em{font-style:normal;color:var(--tich);font-size:15px;white-space:nowrap}.pol[aria-current=true]{background:var(--cara);border-radius:8px}
+#fz textarea,#vs input{width:100%;border:2px solid var(--cara);border-radius:8px;background:var(--bg);padding:10px 12px;font-size:17px}#fz textarea{min-height:84px;resize:vertical}#fz .dva2{display:grid;grid-template-columns:1fr 1fr;gap:10px}#fz label,#vs label{display:block;font-weight:600;margin:12px 0 5px}#fz select{width:100%;height:48px;border:2px solid var(--cara);border-radius:8px;background:var(--bg);padding:0 8px}
+.hlv{width:100%;min-height:54px;border-radius:8px;background:var(--kor);color:#fff;font-weight:700;font-size:19px;margin-top:14px}.vedl{width:100%;min-height:50px;font-weight:600;text-decoration:underline}
+#vs{position:fixed;inset:0;z-index:30;background:var(--kob);color:#fff;overflow:auto;display:grid;align-items:center;padding:max(20px,env(safe-area-inset-top)) 16px 20px}#vs form,#vs .kar{background:var(--bg);color:var(--ink);border-radius:14px;padding:20px;max-width:440px;width:100%;margin:auto}#vs h1{padding:0 0 4px;color:var(--ink);font-size:32px;line-height:1.05}#vs p{color:var(--tich);line-height:1.35}#vs .chyba{color:#c22a0c;font-weight:600}:root[data-theme=dark] #vs .chyba{color:#ff8a70}.lide{display:grid;gap:8px;margin-top:12px}.lide button{min-height:50px;border-radius:8px;border:2px solid var(--cara);font-weight:700;font-size:18px}
+</style>
+<dialog id="dv" aria-labelledby="dvn"><div class="dh"><h2 id="dvn"></h2><button data-zavri aria-label="Zavřít">✕</button></div><div class="dt" id="dvo"></div></dialog>
+<dialog id="df" aria-labelledby="dfn"><form id="fz" method="dialog"><div class="dh"><h2 id="dfn">Jak to šlo?</h2><button type="button" data-zavri aria-label="Zavřít">✕</button></div><div class="dt"><div class="seg" id="fh" role="group" aria-label="Hodnocení 1 až 5"></div>
+<div class="dva2"><div><label for="fp">Kam ses dostal</label><select id="fp"></select></div><div><label for="ft">Tempo</label><select id="ft"></select></div></div>
+<label>Co dělalo potíže</label><div class="seg" id="fo"></div><label for="fn">Poznámka</label><textarea id="fn" maxlength="500"></textarea><button class="hlv" id="fu" type="submit">Uložit</button><button class="vedl" type="button" data-zavri>Teď ne</button></div></form></dialog>
+<style>
+#okna{position:fixed;inset:0;z-index:20;background:var(--kob);color:#fff;overflow:auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+#okna>div{max-width:1100px;margin:auto}.vph{display:flex;align-items:center;gap:12px;padding-bottom:16px}.vph h1{flex:1;padding:0;font-size:clamp(28px,6vw,44px)}.vph button{height:46px;padding:0 16px;border-radius:8px;background:var(--kob2);font-weight:600}
+#vpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,158px),1fr));gap:14px}@media(min-width:700px){#vpg{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px}}
+.okn{position:relative;aspect-ratio:3/4;display:flex;flex-direction:column;text-align:left;padding:16px 14px 22px;border-radius:4px 10px 10px 4px;background:linear-gradient(90deg,#0002 9px,#0000 9px) var(--b);color:var(--t);overflow:hidden;line-height:1.15}.okn small{font-size:16px;font-weight:600;padding-left:6px}.okn b{font-size:clamp(25px,6.4vw,36px);line-height:1;padding:8px 0 8px 6px;overflow-wrap:break-word}@media(min-width:700px){.okn b{font-size:36px}}.okn span{font-size:15px;padding-left:6px}.okn em{font-style:normal;font-weight:700;margin-top:auto;padding-left:6px}.okn u{position:absolute;left:0;right:0;bottom:0;height:10px;background:linear-gradient(90deg,var(--t) var(--p),#0000 0)}.okn:disabled{opacity:.6}
+</style>
+<div id="okna" hidden role="dialog" aria-modal="true" aria-labelledby="vpk"><div><div class="vph"><h1 id="vpk"></h1><button id="vpz">Zpět</button></div><div id="vpg"></div></div></div>
+<div id="vs" hidden></div>
+<script>window.WEB=1</script><script src="hudba.js"></script><script src="zvuk.js"></script><script src="vstup.js"></script><script src="ovladani.js"></script>
+</body></html>
