@@ -48,20 +48,21 @@ function aranz(u,sm,cv,styl,cist,spq){const ak=sm?u.akS:u.ak,hl=sm?u.hlS:u.hl,E=
   const ruzne=!!cv.takty;
  const bubny=()=>{if(ruzne){for(const[b,d,T]of TK){const o=T[1]===8;for(let x=0,i=0;x<d-1e-6;x+=o?.5:1,i++){const zac=o?(T[0]%3===0?i%3===0:T[0]===5?i===0||i===3:T[0]===7?i===0||i===2||i===4:i%2===0):i%2===0;x===0?bic(b,'bd1',.85):zac?bic(b+x,o||x%2?'ss':'bd1',.55):bic(b+x,'hh',.36)}}return}
  for(let b=0;b<del-1e-6;b+=mer){
-  if(R==='sest')tez.forEach((x,i)=>{i%2?bic(b+x,'ss',.62):bic(b+x,'bd1',i?.65:.8);bic(b+x,'hh',i?.42:.5);bic(b+x+1,'hh',.34)});
-  if(R==='valcik'){bic(b,'bd1',.8);bic(b+1,'hp',.62);bic(b+2,'hp',.55);bic(b,'rd',.34);bic(b+2,'rd',.26)}
-  else if(R!=='sest'){for(const x of tez)bic(b+x,'bd1',x?.6:.85);for(let i=0;i<mer-.5;i++)if(!tez.includes(i))bic(b+i,'ss',mer===5&&i===2?.45:.64);for(let i=0;i<mer*2;i++)if(R==='rychle'||i%2)bic(b+i*.5,'hh',i%2?.31:.46)}}};
+  // rovné doby: první těžká, ostatní lehké; u osminových taktů velké doby a tiché osminy
+  if(R==='sest')tez.forEach((x,i)=>{bic(b+x,i?'ss':'bd1',i?.55:.85);bic(b+x+.5,'hh',.24);bic(b+x+1,'hh',.24)});
+  else for(let i=0;i<mer-.01;i++){i?bic(b+i,'ss',i*2===mer?.6:.46):bic(b,'bd1',.9);if(mer>=4&&i*2===mer)bic(b+i,'bd1',.45)}}};
  bubny();
  if(styl==='smycce'){drz('h1',3,.78,AT,RE);drz('h2',2,.8,AT,RE);drz('va',1,.9,AT,RE);drz('ce',0,.92,AT*.9,RE);drz('kb',-1,.62,AT*.7,RE*.8);opora('pz',.75,1.8,0,.3)}
  if(styl==='zeste'){const a=.07,r=.32;drz('r1',3,.85,a,r);drz('r2',2,.85,a,r);drz('r3',1,.9,a,r);drz('tb',0,.95,a,r);drz('tu',-1,.95,a,r,1)}
  if(styl==='orchestr'){drz('h1',3,.68,AT,RE);drz('h2',2,.68,AT,RE);drz('va',1,.78,AT,RE);drz('ce',0,.82,AT*.9,RE);drz('kb',-1,.58,AT*.7,RE*.8);drz('r2',1,.42,.2,.5);drz('r1',2,.36,.2,.5);opora('pz',.7,1.8,0,.3);
   // harfa: jeden rozložený akord za takt, pak nechá doznít
-  const kr=rych?1:.5,vz=rych?[1,3,4]:[1,2,3,4,6];for(const[b,mer]of TK)vz.forEach((j,i)=>{if(i*kr<mer){const o=v1(b+i*kr),[m,c]=ton(o,j);add('ha',b+i*kr,mer-i*kr,m,c,i?.55:.72,0,.8)}})}
+  const kr=1,vz=rych?[1,3,4]:[1,2,3,4];for(const[b,mer]of TK)vz.forEach((j,i)=>{if(i*kr<mer){const o=v1(b+i*kr),[m,c]=ton(o,j);add('ha',b+i*kr,mer-i*kr,m,c,i?.55:.72,0,.8)}})}
  if(styl==='klavir'){const bas=(b,d,kv,v)=>{const o=v1(b);let m=o.h.b,c=o.h.cb;if(kv){const a=o.x.a,t=a.tony.find(t=>t.st===7);if(t&&a.bas===a.tony[0]){m+=m+7>45?-5:7;c=t.c}}if(m<28)m+=12;add('pz',b,d,m,c,v,0,.16)};
   const ako=(b,d,v,od=0)=>{const o=v1(b);d=Math.min(d,o.x.b+o.x.d-b);for(let i=od;i<4;i++)add('kl',b+.004*i,d,o.h.v[i],o.h.cv[i],v*(i===3?1.05:.85),0,.2)};
-  if(ruzne){for(const[b,w]of TK){bas(b,Math.min(w,2),0,1);for(let x=1;x<w-.4;x++)ako(b+x,.8,.45)}}else if(R==='pomalu'){const vz=[0,1,2,3,4,3,2,1];for(let b=0;b<del-1e-6;b+=.5){const o=v1(b),p=((b-o.x.b)/.5)|0,i=vz[(Math.round((b%mer)/.5)+(o.x.d<1.1&&p===0?8:0))%8];const j=p===0?0:i===0?1:i,[m,c]=ton(o,j);add('kl',b,o.x.b+o.x.d-b,m,c,p===0?.85:.56+.1*(b%1===0),0,.45);if(p===0&&o.x.d>=1)add('kl',b,o.x.d,o.h.v[3],o.h.cv[3],.62,0,.45)}
+  if(ruzne){for(const[b,w]of TK){bas(b,Math.min(w,2),0,1);for(let x=1;x<w-.4;x++)ako(b+x,.8,.45)}}else if(R==='pomalu'){const vz=[0,2,3,4];for(let b=0;b<del-1e-6;b++){const o=v1(b),p=(b-o.x.b)|0,i=vz[Math.round(b%mer)%4];const j=p===0?0:i===0?1:i,[m,c]=ton(o,j);add('kl',b,o.x.b+o.x.d-b,m,c,p===0?.85:.56+.1*(b%1===0),0,.45);if(p===0&&o.x.d>=1)add('kl',b,o.x.d,o.h.v[3],o.h.cv[3],.62,0,.45)}
    for(let i=0;i<ak.length;i++)bas(ak[i].b,Math.min(ak[i].d,2),0,.85)}
-  if(!ruzne&&R==='rychle')for(let b=0;b<del-1e-6;b+=mer)if(mer!==4){for(let i=0;i<mer;i++)i%2?ako(b+i,.8,.5):bas(b+i,1.4,i%4===2?1:0,i?.85:1)}else{bas(b,1.4,0,1);bas(b+1.5,.5,1,.7);bas(b+2,1.4,0,.9);bas(b+3.5,.5,1,.65);ako(b,1.3,.62);ako(b+1.5,.9,.5);ako(b+3,.8,.52);}
+  // klavír: bas na těžké doby, akord drží; mění se jen s dobou nebo harmonií
+  if(!ruzne&&R==='rychle'){const D=new Set;for(let b=0;b<del-1e-6;b+=mer)for(let x=0;x<mer;x+=mer%2?mer:2)D.add(b+x);for(const x of ak)D.add(x.b);const L=[...D].filter(b=>b<del-1e-6).sort((a,b)=>a-b);L.forEach((b,i)=>{const d=(L[i+1]??del)-b;bas(b,d,0,b%mer?.8:1);ako(b,d,b%mer?.46:.58)})}
   if(!ruzne&&R==='valcik')for(let b=0,t=0;b<del-1e-6;b+=3,t++){bas(b,2.4,t%2,1);const o=v1(b);add('kl',b,1,o.h.v[0],o.h.cv[0],.5,0,.3);ako(b+1,.8,.5,1);ako(b+2,.8,.46,1);}
   if(!ruzne&&R==='sest')for(let b=0;b<del-1e-6;b+=3){bas(b,1.4,0,1);if(b+1.5<del-1e-6)bas(b+1.5,1.2,1,.8);[1,2,3,4,3,2].forEach((j,i)=>{const o=v1(b+i*.5),[m,c]=ton(o,j);add('kl',b+i*.5,Math.min(1.5,o.x.b+o.x.d-b-i*.5),m,c,i%3?.55:.75,0,.3)});}}
  return E}
