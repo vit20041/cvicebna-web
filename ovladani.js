@@ -150,3 +150,8 @@ const vs=document.createElement('script');vs.src='sazba/verovio.js';vs.onload=()
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__t={volby,cv,get CV(){return CV},zpetna,get s(){return s},get S(){return S},get H(){return H},hraj,stop,otevri,znovu};
 }
+
+/* instalace na plochu: Android a počítač tlačítkem, iPhone a iPad návodem */
+if(window.WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){let vyzva=null;const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);$('inst').hidden=false;
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();vyzva=e});addEventListener('appinstalled',()=>{$('inst').hidden=$('instp').hidden=true});
+ $('inst').onclick=()=>{if(vyzva){vyzva.prompt();vyzva=null;return}$('instp').textContent=ios?'Otevři stránku v Safari, klepni dole na Sdílet (čtvereček se šipkou), vyber „Přidat na plochu“ a potvrď.':'Otevři nabídku prohlížeče (tři tečky) a vyber „Instalovat aplikaci“ nebo „Přidat na plochu“.';$('instp').hidden=false}}
