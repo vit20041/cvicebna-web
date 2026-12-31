@@ -38,6 +38,21 @@ function noty(txt){let i=0,t=0;return txt.split('|').map(tk=>{const z0=t,L=tk.tr
   t+=d;return o});return{noty:L,del:t-z0}})}
 const akordy=txt=>txt.split('|').map(b=>b.trim().split(/\s+/).map(w=>{const k=w.lastIndexOf(':');return[w.slice(0,k),+w.slice(k+1)]}));
 
+/* Polohy ke každé notě. Kandidát = [poloha na snižci, popisek, přirážka]; mezi nimi hledá nejkratší cestu. Čísla z originálu jsou pevná. */
+const PARC=[0,12,19,24,28,31,34,36,38,40,42,43],VENT=[['1V',1],['♭2V',2.3],['♭♭3V',3.5],['♯5V',4.7],['♭6V',6.2],['7V',7]];
+function kandPol(m,vent,hmaty){const K=[];for(let i=0;i<PARC.length;i++){const p=34+PARC[i]-m+1;if(p<1||p>7||i===10)continue;K.push([i===6?p-.31:p,(i===6?'♯':'')+p,i,p])}
+ let zs=K.filter(x=>x[2]!==6||m===66||m===67).sort((a,b)=>(a[2]===6?-1:b[2]===6?1:a[3]-b[3]))[0];const V=K.filter(x=>x[2]!==6||(x[3]>1&&!hmaty)).map(x=>[x[0],hmaty?String(x[3]):x[1],x===zs?0:x[2]===6?1.6:.9+Math.max(0,x[2]-6)*.4]);
+ if(hmaty){const z=V.filter(x=>x[2]===0);if(z.length)return z}
+ if(vent&&m<=48)for(const f of[41,48])VENT.forEach(([l,x],i)=>{if(f-i===m&&(m<40||i<2))V.push([x,l,m<40?0:.8])});return V}
+const cisPol=l=>{const q=l.replace(/[()]/g,''),v=VENT.find(x=>x[0]===q);return v?v[1]:/V/.test(q)?+q.replace(/[^\d]/g,''):+q.replace(/[^\d]/g,'')-(q[0]==='♯'?.3:q[0]==='♭'?-.3:0)};
+const jdePol=(m,l)=>{const q=l.replace(/[()]/g,''),v=VENT.findIndex(x=>x[0]===q),z=v>=0?29-v:/V/.test(q)?null:35-(+q.replace(/[^\d]/g,''));return z===null||[0,12,19,24,28,31,34,36,38,40,41,42,43,44,46,47,48].includes(m-z)};
+function doplnPol(u,cv,{dm,vent,hmaty,prev}){const L=[];let drz=null,pr=null;for(const t of u.takty)for(const o of t.noty){if(o.pauza){pr=null;continue}if(pr&&pr.vaz&&pr.m===o.m){o.lab='';pr=o;L.length&&(L[L.length-1].d+=o.d);continue}
+  const m=o.m-dm;let K;if(o.labR){drz=o.labR;K=[[cisPol(o.labR),o.labR,0]]}else if(!cv.melodie){const z=[drz,u.krokR].find(x=>x&&/^[(♭♯]*\dV?\)?$/.test(x)&&jdePol(m,x));if(z)K=[[cisPol(z),z.replace(/[()]/g,''),0]]}
+  L.push({o,d:o.d,K:K||kandPol(m,vent,hmaty)});pr=o}
+ if(!cv.melodie&&!u.krokR){const s=[1,2,3,4,5,6,7].find(p=>L.every(x=>jdePol(x.o.m-dm,String(p))));if(s)for(const x of L)x.K=[[s,String(s),0]]}
+ const sek=60/(cv.bpm*cv.j);let P=null,pd=1;for(const x of L){if(!x.K.length){x.o.lab='';P=null;continue}const w=Math.max(.05,Math.min(.6,.06/(pd*sek)));x.C=x.K.map((k,i)=>{let b=0,z=-1;if(P){b=1e9;P.C.forEach((c,j)=>{const q=c[0]+Math.abs(P.K[j][0]-k[0])*w;if(q<b){b=q;z=j}})}return[b+k[2],z]});x.P=P;P=x;pd=x.d}
+ for(let i=L.length-1,b=null;i>=0;i--){const x=L[i];if(!x.C)continue;if(b===null||b<0)b=x.C.reduce((a,c,j)=>c[0]<x.C[a][0]?j:a,0);x.o.lab=prev(x.K[b][1]);b=x.C[b][1]}}
+
 /* Úseky: jeden úsek = jedna poloha (nebo celá melodie). vol: {nastroj, polohy:'6'|'7'|'V', harm:'bohata'|'klidna'|'bordun', navaz:'noty'|'takt'|'ceka', verze} */
 function stav(cv,vol){const NA=NASTROJE[vol.nastroj],sem=(vol.posun||0),alt=vol.nastroj==='alt',ba=/^hmat/.test(NA.pol||''),h3=NA.pol==='hmat3',bezV=alt||h3||!NA.pol,bezZn=!NA.pol||sem!==0,delT=cv.takt[0]*4/cv.takt[1],U=[];const vz=noty(cv.noty),AK=akordy(cv.melodie?(vol.harm==='klidna'&&cv.klidna)||cv.bohata:vol.harm!=='klidna'&&cv.bohata?cv.bohata:cv.klidna||cv.noty.split('|').map(()=>'@:'+delT).join('|'));
  const HL=l=>h3&&/V/.test(l)?'':hmat(l);
@@ -45,16 +60,17 @@ function stav(cv,vol){const NA=NASTROJE[vol.nastroj],sem=(vol.posun||0),alt=vol.
  if(cv.melodie){const v=cv.verze&&vol.verze==='b'?'b':'a',V=cv.verze?cv.verze[v]:{t:[0,0]},mol=!cv.dur,ton0=N(cv.ton||(mol?'A2':'Bb2'));let t=alt?(V.alt||[V.t[0]+3,V.t[1]+5]):V.t,ton=tr(ton0,t);const kk=()=>kv(ton.p,ton.a)-(mol?3:0);if(!V.alt){if(kk()<-7){t=[t[0]-1,t[1]];ton=tr(ton0,t)}else if(kk()>7){t=[t[0]+1,t[1]];ton=tr(ton0,t)}}
   U.push({t,ton,mol,pol:-1,nazev:cesky(ton).replace(/^./,c=>mol?c.toLowerCase():c)+(mol?' moll':' dur'),pred:mol?kv(ton.p,ton.a)-3:kv(ton.p,ton.a)});
  }else if(cv.sekv){const z=N(cv.zaklad||'Bb2');let L=cv.sekv.map((x,i)=>[...x.slice(0,2),x[2],i]);if(vol.polohy==='6')L=L.filter(x=>x[1].replace(/[♭♯()]/g,'')!=='7');if(vol.polohy==='V'&&cv.dal&&!bezV)L=[...L,...cv.dal.map((x,i)=>[...x.slice(0,2),x[2],100+i])];if(alt)L=L.filter(x=>!/V|vent/.test(x[1]));
-  for(const[tn,kr,pp,ix]of L){let ton=N(tn),t=inter(z,ton);if(alt){t=[t[0]+3,t[1]+5];ton=tr(z,t);if(kv(ton.p,ton.a)<-6){t[0]--;ton=tr(z,t)}else if(kv(ton.p,ton.a)>6){t[0]++;ton=tr(z,t)}}U.push({t,ton,mol:!!cv.mol,pol:ix,pp:pp||{},nazev:cesky(ton).replace(/^./,c=>cv.mol?c.toLowerCase():c)+(cv.mol?' moll':' dur'),krok:ba?HL(kr):kr,pred:0})}
+  for(const[tn,kr,pp,ix]of L){let ton=N(tn),t=inter(z,ton);if(alt){t=[t[0]+3,t[1]+5];ton=tr(z,t);if(kv(ton.p,ton.a)<-6){t[0]--;ton=tr(z,t)}else if(kv(ton.p,ton.a)>6){t[0]++;ton=tr(z,t)}}U.push({t,ton,mol:!!cv.mol,pol:ix,pp:pp||{},nazev:cesky(ton).replace(/^./,c=>cv.mol?c.toLowerCase():c)+(cv.mol?' moll':' dur'),krok:ba?HL(kr):kr,krokR:kr,pred:0})}
  }else{let ks=[];const[a,b]=cv.polohy;for(let k=a;k<=b;k++)ks.push(k-1);if(vol.polohy==='6'&&!cv.pevne)ks=ks.filter(k=>k<6);if(vol.polohy==='V'&&!bezV&&!cv.bezDal&&cv.smer>0){if(cv.pevne)ks.push(6,7,8,9);else ks.push(7,8,9,10)}if(cv.smer<0)ks.reverse();
-  for(const k of ks){const t=alt?posunAlt[k]:posun[k],ton=tr(N('Bb2'),t),v7=k>=7||(k===6&&cv.pevne&&!alt);const jm=v7&&k===6?'♭2V':JMP[k];U.push({t,ton,mol:false,pol:k,nazev:cesky(ton)+' dur',krok:ba?HMAT[v7&&k===6?0:k].replace(/^0$/,v7?'2-4':'0'):jm,pred:0})}}
- const okt=NA.zni||[0,0];U.forEach(u=>{const z=cv.melodie?N(cv.ton||(u.mol?'A2':'Bb2')):cv.sekv?N(cv.zaklad||'Bb2'):N('Bb2');if(sem)u.t=posunT(z,u.t,sem,u.mol);u.t=[u.t[0]+okt[0],u.t[1]+okt[1]];u.ton=tr(z,u.t);u.nazev=cesky(u.ton).replace(/^./,c=>u.mol?c.toLowerCase():c)+(u.mol?' moll':' dur');if(cv.melodie)u.pred=kv(u.ton.p,u.ton.a)-(u.mol?3:0);if(bezZn)u.krok='';u.titul=u.krok?(ba?'hmat '+u.krok:u.krok+(/V|vent/.test(u.krok)?'':'. poloha'))+' · '+u.nazev:u.nazev});
+  for(const k of ks){const t=alt?posunAlt[k]:posun[k],ton=tr(N('Bb2'),t),v7=k>=7||(k===6&&cv.pevne&&!alt);const jm=v7&&k===6?'♭2V':JMP[k];U.push({t,ton,mol:false,pol:k,nazev:cesky(ton)+' dur',krok:ba?HMAT[v7&&k===6?0:k].replace(/^0$/,v7?'2-4':'0'):jm,krokR:jm,pred:0})}}
+ const okt=NA.zni||[0,0];U.forEach(u=>{const z=cv.melodie?N(cv.ton||(u.mol?'A2':'Bb2')):cv.sekv?N(cv.zaklad||'Bb2'):N('Bb2');if(sem)u.t=posunT(z,u.t,sem,u.mol);u.t=[u.t[0]+okt[0],u.t[1]+okt[1]];u.ton=tr(z,u.t);u.nazev=cesky(u.ton).replace(/^./,c=>u.mol?c.toLowerCase():c)+(u.mol?' moll':' dur');if(cv.melodie)u.pred=kv(u.ton.p,u.ton.a)-(u.mol?3:0);if(bezZn)u.krok=u.krokR='';u.titul=u.krok?(ba?'hmat '+u.krok:u.krok+(/V|vent/.test(u.krok)?'':'. poloha'))+' · '+u.nazev:u.nazev});
  U.forEach((u,i)=>{const dalsi=U[i+1],rozs=vol.navaz!=='noty'&&!cv.melodie;
   let ni=0;u.takty=vz.map(b=>({del:b.del,noty:b.noty.map(o=>{if(o.pauza)return{...o};const x={...o,n:tr(o.n,u.t)};if(o.pre)x.pre=o.pre.map(n=>tr(n,u.t));if(o.po)x.po=o.po.map(n=>tr(n,u.t));x.m=midi(x.n);let l=u.pp?u.pp[o.i]||'':o.lab;
     if(cv.popisky&&u.pol>0)l=(cv.popisky[u.pol]||[])[o.i]||'';else if(cv.popisky&&u.pol===0)l=o.lab||'';
-    if(cv.melodie&&vol.verze==='b'){if(cv.popisky_b)l=cv.popisky_b[l]||l;if(cv.vb){l=cv.vb.lab[o.i]||'';if(cv.vb.dyn[o.i])x.dyn=cv.vb.dyn[o.i]}}x.lab=lab(l);return x})}));
+    if(cv.melodie&&vol.verze==='b'){if(cv.popisky_b)l=cv.popisky_b[l]||l;if(cv.vb){l=cv.vb.lab[o.i]||'';if(cv.vb.dyn[o.i])x.dyn=cv.vb.dyn[o.i]}}x.lab=vol.pol==='nic'?'':lab(l);x.labR=bezZn?'':l||'';return x})}));
   const KO=i===U.length-1&&cv.koda&&u.nazev&&(cv.koda.pol===undefined||cv.koda.pol===u.pol)?cv.koda:null,kT=KO&&inter(N(KO.ton),u.ton),kI=u.takty.reduce((a,t)=>a+t.noty.filter(o=>!o.pauza).length,0);
   if(KO)noty(KO.noty).forEach(b=>u.takty.push({del:b.del,noty:b.noty.map(o=>o.pauza?{...o}:(()=>{const n=tr(o.n,kT);return{...o,i:o.i+kI,n,m:midi(n),lab:''}})())}));
+  if(vol.pol==='vse'&&NA.pol)doplnPol(u,cv,{dm:alt?5:h3?12:0,vent:!alt&&!h3,hmaty:ba,prev:l=>ba?HL(l):l});
   const A=(cil)=>{const V=[];let b=0;const pr=(s,d)=>{let a;if(vol.harm==='bordun'){const z=s[0]==='*'&&cil?cil:u;a=akord('Bb5',z.tB,z.ton,z.mol);a={...a,bordun:1}}
      else if(s[0]==='*'){if(!cil)a=akord('Bb',u.tB,u.ton,false);else a=akord(s==='*V7sus'?'F7sus':'F7',cil.tB,cil.ton,false)}
      else if(s==='@'||s==='@m')a=akord(cv.mol||s==='@m'?'Bbm':'Bb',u.tB,u.ton,!!cv.mol);else a=akord(s,u.t,u.ton,u.mol);V.push({b,d,a});b+=d};
