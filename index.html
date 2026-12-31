@@ -29,7 +29,7 @@ header{background:var(--kob);color:#fff;padding-top:max(8px,env(safe-area-inset-
 <div class="cvr"><button id="cp" aria-label="Předchozí cvičení"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button id="nazev" aria-haspopup="dialog"><b></b><span></span><i></i></button><button id="cd" aria-label="Další cvičení"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button></div>
 <div class="vyb"><select id="nastroj" aria-label="Nástroj"></select><select id="klic" aria-label="Klíč"></select><select id="tonina" aria-label="Tónina"></select></div></div></header>
 <style>
-#papir{background:#fff;color:#0c1030;position:relative;min-height:190px;border-bottom:1px solid var(--cara)}
+#papir{touch-action:pan-x pan-y;overflow-x:clip;background:#fff;color:#0c1030;position:relative;min-height:190px;border-bottom:1px solid var(--cara)}
 #noty{position:relative;max-width:1040px;margin:auto;padding:10px 8px 14px;-webkit-user-select:none;user-select:none}
 #noty svg{display:block;width:100%;height:auto;overflow:visible}
 #noty g.harm{fill:#2440d8;color:#2440d8}#noty g.fing{fill:#0c1030}
