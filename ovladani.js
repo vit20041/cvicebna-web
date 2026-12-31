@@ -152,6 +152,6 @@ window.__t={volby,cv,get CV(){return CV},zpetna,get s(){return s},get S(){return
 }
 
 /* instalace na plochu: Android a počítač tlačítkem, iPhone a iPad návodem */
-if(window.WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){let vyzva=null;const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);$('inst').hidden=false;
+if(window.WEB&&!matchMedia('(display-mode:standalone)').matches&&!navigator.standalone){let vyzva=null;const $=x=>document.getElementById(x),ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);$('inst').hidden=false;
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();vyzva=e});addEventListener('appinstalled',()=>{$('inst').hidden=$('instp').hidden=true});
  $('inst').onclick=()=>{if(vyzva){vyzva.prompt();vyzva=null;return}$('instp').textContent=ios?'Otevři stránku v Safari, klepni dole na Sdílet (čtvereček se šipkou), vyber „Přidat na plochu“ a potvrď.':'Otevři nabídku prohlížeče (tři tečky) a vyber „Instalovat aplikaci“ nebo „Přidat na plochu“.';$('instp').hidden=false}}
