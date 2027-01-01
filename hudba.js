@@ -19,7 +19,7 @@ const NASTROJE={tenor:{jm:'Tenorový trombon',klic:'bas',pol:'snizec'},bas:{jm:'
 const KLICE={bas:['basový','F',4,0,0],tenor:['tenorový','C',4,0,0],alt:['altový','C',3,0,0],housle:['houslový in C','G',2,0,0],housleB:['houslový in B (o nonu výš)','G',2,8,14]};
 const N=(s)=>{const m=/^([A-G])([b#]*)(-?\d)?$/.exec(s);let a=0;for(const c of m[2])a+=c==='#'?1:-1;return{p:P.indexOf(m[1]),a,o:m[3]===undefined?4:+m[3]}};
 const midi=n=>12*(n.o+1)+PC[n.p]+n.a;
-function tr(n,[l,s]){const q=n.p+7*n.o+l,o=Math.floor(q/7),p=q-7*o,m=midi(n)+s;return{p,o,a:m-12*(o+1)-PC[p]}}
+function tr(n,[l,s]){let q=n.p+7*n.o+l;const m=midi(n)+s;for(;;){const o=Math.floor(q/7),p=q-7*o,a=m-12*(o+1)-PC[p];if(a>2)q++;else if(a<-2)q--;else return{p,o,a}}}
 const kv=(p,a)=>[0,2,4,-1,1,3,5][p]+7*a;                       // poloha v kvintovém kruhu (C=0)
 const Zn=a=>a>0?'♯'.repeat(a):'♭'.repeat(-a);
 const CZ={C:'C',D:'D',E:'E',F:'F',G:'G',A:'A',B:'H',Cb:'Ces',Db:'Des',Eb:'Es',Fb:'Fes',Gb:'Ges',Ab:'As',Bb:'B','C#':'Cis','D#':'Dis','E#':'Eis','F#':'Fis','G#':'Gis','A#':'Ais','B#':'His'};
