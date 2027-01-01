@@ -2,9 +2,9 @@ let CV=[];
 {'use strict';
 const HORE_NIZE={"tenor":"","bas":"Na basový trombon hraj stejné polohy s větším objemem vzduchu a v pohodlné dynamice. Od Es níž pokračuješ s ventilem. Čísla jsou pro kvartový ventil F; druhým ventilem si můžeš cestu zkrátit podle ladění svého nástroje.","alt":"Altový trombon in Es: čísla poloh zůstávají, zní to o kvartu výš. Polohy jsou kratší než na tenoru, takže intonaci hlídej uchem, ne pamětí ruky. Hraj lehčeji, výška nepotřebuje větší tlak.","barit":"Na baskřídlovku znamenají polohy hmaty: 1. poloha 0, 2. = 2, 3. = 1, 4. = 1-2, 5. = 2-3, 6. = 1-3 (nebo 4), 7. = 1-2-3 (nebo 2-4). Hmaty 1-3 a 1-2-3 jsou vysoko, pomůže čtvrtý ventil nebo vysunutý třetí snižec."};
 const $=i=>document.getElementById(i),el=Vstup.el;
-const VYCH={cv:'',pub:'',nastroj:'tenor',klic:{},styl:'auto',harm:'klidna',navaz:'takt',polohy:{},verze:'a',cist:false,A:442,odpocet:true,znacky:true,pol:'vse',radit:'cislo',lad:false,doprovod:false,oba:true,orig:'',oz:100,smycka:false,zoom:100,tempo:{},trans:{},mix:{smycce:80,zeste:80,klavir:85,harfa:65,bas:78,bici:70,vzor:0,metronom:0,druhy:85}};
+const VYCH={cv:'',pub:'',nastroj:'tenor',klic:{},styl:'auto',harm:'klidna',navaz:'takt',polohy:{},verze:'a',cist:false,A:442,odpocet:true,znacky:true,pol:'orig',pv:1,radit:'cislo',lad:false,doprovod:false,oba:true,orig:'',oz:100,smycka:false,zoom:100,tempo:{},trans:{},mix:{smycce:80,zeste:80,klavir:85,harfa:65,bas:78,bici:70,vzor:0,metronom:0,druhy:85}};
 const klon=()=>JSON.parse(JSON.stringify(VYCH));let s=klon(),PO={},HI=[],PUB={},SEZ=[];
-const nactiProfil=()=>{const x=Vstup.profil.cti();s={...klon(),...x.set,mix:{...VYCH.mix,...(x.set||{}).mix},smycka:false};PO=x.po||{};HI=x.hi||[]};
+const nactiProfil=()=>{const x=Vstup.profil.cti();s={...klon(),...x.set,mix:{...VYCH.mix,...(x.set||{}).mix},smycka:false};if(x.set&&!x.set.pv){s.pol='orig';s.pv=1}PO=x.po||{};HI=x.hi||[]};
 const uloz=()=>Vstup.profil.pis({set:s,po:PO,hi:HI});
 const kl=(c=cv())=>s.pub+'/'+c.id,po=c=>PO[kl(c)];
 const cv=()=>CV.find(c=>c.id===s.cv),puvKlic=()=>{const c=cv(),n=Hudba.NASTROJE[s.nastroj];return n.pol==='snizec'&&(c.klice||c.klic&&c.klic!==n.klic)?c.klic||'bas':''},volKlic=()=>{const v=s.klic[s.nastroj];return v&&v!=='orig'?v:puvKlic()?'orig':Hudba.NASTROJE[s.nastroj].klic},klic=()=>{const v=volKlic();return v==='orig'?puvKlic():v},styl=()=>s.styl==='auto'?cv().styl:s.styl,polohy=()=>{const R=Hudba.rozsahy(cv(),s.nastroj),p=s.polohy[s.nastroj]||(s.nastroj==='bas'?'V':'7');return R.includes(p)||!R.length?p:'7'},bpm=()=>s.tempo[kl()]||cv().bpm;
@@ -12,7 +12,7 @@ let S,ctx,H,tk=null,tkP,k=0,mapa=[],takty=[],nacita=false,posl=0;
 
 /* volby */
 const seg=(id,L,get,set)=>{const e=$(id);e.setAttribute('role','group');const kr=()=>{e.textContent='';for(const[v,t]of typeof L==='function'?L():L){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',get(v));b.onclick=()=>{set(v);uloz();kr()};e.append(b)}};return kr};
-const POLV=()=>[['vse','Všude'],['orig','Jen z originálu'],['nic','Vypnout']],polNast=v=>{s.pol=v;const h=H&&H.hraje;stav();sazba();setTimeout(()=>prekresli.forEach(f=>f()));if(h){stop();hraj()}};
+const POLV=()=>[['orig','Z originálu'],['vse','Všude'],['nic','Vypnout']],polNast=v=>{s.pol=v;const h=H&&H.hraje;stav();sazba();setTimeout(()=>prekresli.forEach(f=>f()));if(h){stop();hraj()}};
 const prekresli=[
  seg('styl',[['auto','Podle cvičení'],['smycce','Smyčce'],['zeste','Žesťový chorál'],['klavir','Klavír s kontrabasem'],['orchestr','Orchestr'],['metronom','Jen metronom']],v=>s.styl===v,v=>{s.styl=v;zvukZmena()}),
  seg('harm',()=>cv().melodie?[...(cv().klidna?[['klidna','Klidné akordy'],['bohata','Podrobné']]:[['bohata','Akordy']]),['bordun','Bordun']]:[['klidna','Jeden akord'],['bordun','Bordun'],...(cv().bohata?[['bohata','Bohatá']]:[])],v=>v===harm(),v=>{s.harm=v;znovu()}),
@@ -241,7 +241,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798815024'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798816582'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};

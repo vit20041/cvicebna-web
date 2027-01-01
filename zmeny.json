@@ -1,5 +1,23 @@
 [
  {
+  "nazev": "Polohy jsou ve výchozím stavu z originálu",
+  "co": [
+   "Čísla poloh se teď ukazují jen tam, kde je má sešit",
+   "Dopočítané polohy zapneš v nabídce volbou Všude"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "16:16"
+ },
+ {
+  "nazev": "Úšak je celý",
+  "co": [
+   "Přibyly etudy 11–25, sešit má všech 25",
+   "Změny klíče a taktu jsou jako v sešitu, příraz, trylky a tremola jsou vypsané"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "16:16"
+ },
+ {
   "nazev": "Úšak v původních klíčích",
   "co": [
    "Etudy 3, 4, 6, 7, 9 a 10 mění klíč přesně tam, kde v sešitu, i uprostřed taktu"
