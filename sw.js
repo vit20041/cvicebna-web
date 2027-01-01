@@ -1,5 +1,5 @@
 /* Offline: stránka ze sítě (při výpadku z paměti), velké soubory z paměti */
-const V='cvicebna-1798760694',D='cvicebna-data';
+const V='cvicebna-1798762082',D='cvicebna-data';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html','hudba.js','zvuk.js','nastroje.js','vstup.js','ovladani.js','manifest.webmanifest','ikona-192.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==D).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET')return;const font=/fonts\.(googleapis|gstatic)\.com/.test(u.host);if(u.origin!==location.origin&&!font)return;
