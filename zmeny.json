@@ -1,5 +1,13 @@
 [
  {
+  "nazev": "Úšak: čísla poloh ze sešitu",
+  "co": [
+   "Etudy 12, 13 a 18–25 mají polohy přesně tam, kde je má sešit"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "16:19"
+ },
+ {
   "nazev": "Polohy jsou ve výchozím stavu z originálu",
   "co": [
    "Čísla poloh se teď ukazují jen tam, kde je má sešit",
