@@ -2,6 +2,7 @@
  {
   "kdy": "1. 1. 2027",
   "co": [
+   "Nový sešit: Melodious Etudes 3 (Bordogni, Rochut), etudy 91 až 120. Celý Rochut je tím hotový, všech 120 etud",
    "Nový sešit: Melodious Etudes 2 (Bordogni, Rochut), etudy 61 až 90. Všechny s doprovodem a radami",
    "Nový sešit: Félix Vobaron, 34 etud. Všechny s doprovodem, radami a náhradními polohami ze sešitu",
    "Nový vzhled: přehled s trombonem, přehlednější hlavička etudy a větší tlačítka",
@@ -17,7 +18,8 @@
    "Ladička přímo u not: tlačítko dole vedle přehrávání ukáže nad notami tón a odchylku, i když hraje doprovod. Nejlíp funguje se sluchátky",
    "Čísla poloh (u baskřídlovky a trubky hmatů) jsou u každé noty. Pod tlačítkem Aa přepneš na jen ta z originálu, nebo je vypneš",
    "Aplikace i web začínají vždy na výběru sešitů. Kdo je přihlášený jménem, má nahoře Pokračovat od taktu, kde skončil, a přehled, co hrál",
-   "Seznam cvičení jde řadit podle čísla nebo podle úrovně, šipky pak jdou ve stejném pořadí"
+   "Seznam cvičení jde řadit podle čísla nebo podle úrovně, šipky pak jdou ve stejném pořadí",
+   "Metronom drží správnou těžkou dobu i v etudách, kde se takt uprostřed mění"
   ]
  },
  {
