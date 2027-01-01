@@ -1,5 +1,21 @@
 [
  {
+  "nazev": "Publikace podle obtížnosti",
+  "co": [
+   "Sešity jsou rozdělené: každý den, začátečníci a ročníky konzervatoře"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "11:46"
+ },
+ {
+  "nazev": "Oprava aktualizací v telefonu",
+  "co": [
+   "Nová stránka se už nemůže spojit se starým skriptem z paměti telefonu. Kvůli tomu chybělo tlačítko Skrýt a časy u novinek"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "11:46"
+ },
+ {
   "nazev": "Novinky s časy",
   "co": [
    "U každé změny je datum, čas a co v ní přibylo",
