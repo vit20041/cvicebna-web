@@ -1,12 +1,13 @@
 [
  {
-  "nazev": "Novinky jsou zase nahoře a mají časy",
+  "nazev": "Novinky s časy",
   "co": [
-   "Seznam změn je hned pod ladičkou a metronomem, ne až pod všemi sešity",
-   "U každé změny je datum, čas a co v ní přibylo. Nové od tvé poslední návštěvy mají puntík"
+   "U každé změny je datum, čas a co v ní přibylo",
+   "Seznam je dole pod sešity, jde skrýt a tvoje volba se pamatuje",
+   "Když se novinky hned nenačtou, zkusí se to znovu. Dřív po jednom výpadku zmizely"
   ],
   "kdy": "1. 1. 2027",
-  "cas": "11:41"
+  "cas": "11:43"
  },
  {
   "nazev": "Cornette, Škola pro trombon, 2. díl",
