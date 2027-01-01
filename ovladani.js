@@ -73,7 +73,7 @@ function uhlad(kor){const sv=kor.querySelector('svg');if(!sv)return;const R=(e)=
   let zh=0;const HA=[];for(const h of st.querySelectorAll('g.harm')){const t=h.querySelector('text');if(!t)continue;zh=Math.max(zh,zk(t)-volno(R(t)));HA.push(h)}
   if(zh>.3)for(const h of HA)h.setAttribute('transform',`translate(0 ${-zh*kr})`);
  }}
-function sazba(){if(!CV.length)return;const p=[s.pub,s.cv,s.nastroj,volKlic(),s.navaz,harm(),polohy(),s.verze,trans(),s.znacky,s.pol,zpus(),s.doprovod,s.oba,s.zoom,document.body.className,$('noty').clientWidth].join();if(!tk||p===klicS)return;klicS=p;clearTimeout(casS);casS=setTimeout(()=>{if(!CV.length)return;try{const W=$('noty').clientWidth-16,uz=W<560,sc=(uz?43:naSirku()?54:W>700?58:46)*(document.body.classList.contains('pult')&&!uz&&!naSirku()?1.18:1)*s.zoom/100;const x=vysaz(W,sc);
+function sazba(){if(!CV.length)return;if(jenO()){clearTimeout(casS);klicS='';$('svg').textContent='';takty=[];mapa=[];$('zpr').hidden=$('pas').hidden=true;return}const p=[s.pub,s.cv,s.nastroj,volKlic(),s.navaz,harm(),polohy(),s.verze,trans(),s.znacky,s.pol,zpus(),s.doprovod,s.oba,s.zoom,document.body.className,$('noty').clientWidth].join();if(!tk||p===klicS)return;klicS=p;clearTimeout(casS);casS=setTimeout(()=>{if(!CV.length)return;try{const W=$('noty').clientWidth-16,uz=W<560,sc=(uz?43:naSirku()?54:W>700?58:46)*(document.body.classList.contains('pult')&&!uz&&!naSirku()?1.18:1)*s.zoom/100;const x=vysaz(W,sc);
  $('svg').innerHTML=tk.renderToSVG(1);if(cv().druhy&&s.oba){const j=Hudba.spodni(cv())?0:1;for(const m of $('svg').querySelectorAll('g.measure')){const t=m.querySelectorAll('g.staff')[j];if(t)t.classList.add('druhy')}}efekty($('svg'),cv());uhlad($('svg'));mapa=x.mapa;takty=[...$('svg').querySelectorAll('g.measure')];$('zpr').hidden=true;pas(prvni(k),true)}catch(e){console.error(e);$('zpr').hidden=false;$('zpr').textContent='Noty se nepodařilo vysázet: '+e.message}},10)}
 const railek=()=>matchMedia('(min-width:960px) and (min-height:521px) and (orientation:landscape)').matches;
 const naSirku=()=>matchMedia('(max-height:520px) and (orientation:landscape)').matches;
@@ -93,7 +93,7 @@ function kontext(){if(ctx)return;const C=window.AudioContext||window.webkitAudio
 let bdeni=null;const bdi=async z=>{try{if(z&&!bdeni){bdeni=await navigator.wakeLock.request('screen');bdeni.onrelease=()=>bdeni=null}else if(!z&&bdeni){bdeni.release();bdeni=null}}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H&&H.hraje){bdi(true);ctx.resume()}});
 const hlaska=t=>{$('zpr').hidden=!t;$('zpr').textContent=t||''};
-async function hraj(b){if(nacita)return;kontext();ctx.resume();ladit(false);if(b===undefined)b=od;od=0;const ch=potreba().some(x=>!Zvuk.BUF[x]);if(ch){nacita=true;$('hraj').disabled=true;$('kdet').textContent='Načítám zvuky…';const e=await zvuky();nacita=false;$('hraj').disabled=false;kde();if(e){hlaska('Zvuky se nestáhly, zkontroluj připojení a zkus to znovu.');return}}
+async function hraj(b){if(nacita||jenO())return;kontext();ctx.resume();ladit(false);if(b===undefined)b=od;od=0;const ch=potreba().some(x=>!Zvuk.BUF[x]);if(ch){nacita=true;$('hraj').disabled=true;$('kdet').textContent='Načítám zvuky…';const e=await zvuky();nacita=false;$('hraj').disabled=false;kde();if(e){hlaska('Zvuky se nestáhly, zkontroluj připojení a zkus to znovu.');return}}
  H.st.mix=s.mix;for(const i in Zvuk.SKUPINY)H.st.hlas(i);H.set({bpm:bpm(),cist:s.cist,A:s.A,styl:styl(),odpocet:s.odpocet,smycka:s.smycka});H.start(S,k,b);{const h=HI.find(h=>h.p===s.pub&&h.id===s.cv);historie({krat:(h?h.krat:0)+1})}ikona();bdi(true);cykl()}
 let hralOd=0;function zapisHrani(kam){if(Vstup.profil.host())return;const x=PO[kl()]=PO[kl()]||{};x.krat=(x.krat||0)+1;x.kdy=Date.now();x.pol=Math.max(x.pol||0,kam);x.bpm=Math.max(x.bpm||0,bpm());uloz();postup()}
 /* co a kde jsem hrál */
@@ -130,11 +130,11 @@ const ladM=async z=>{const o=await Nastroje.mala(z===undefined?!Nastroje.malaJed
 $('vych').onclick=()=>{stop();const c=s.cv;s=klon();s.cv=c;if(H)H.st.mix=s.mix;uloz();znovu()};
 addEventListener('keydown',e=>{if(!$('nas').hidden||document.querySelector('dialog[open]')||!$('vs').hidden||!$('okna').hidden)return;if(/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;if(e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter')&&e.target.id!=='dalsi')return;const p={' ':1,Enter:1,PageDown:1,ArrowRight:2,ArrowLeft:3,PageUp:3}[e.key];if(!p)return;e.preventDefault();if(p!==3&&pokracuj())return;if(e.key==='PageDown')skok(1);else if(p===1)$('hraj').click();else skok(p===2?1:-1)});
 /* originální noty: naskenované strany publikace, jen u sešitů, ke kterým je předloha */
-const maOr=()=>!!(PUB.strany&&CV.length&&PUB.strany.m[cv().id]),or=()=>s.orig&&maOr()?s.orig:'';
+const maOr=()=>!!(PUB.strany&&CV.length&&PUB.strany.m[cv().id]),jenO=()=>!!(CV.length&&cv()&&cv().jen),or=()=>maOr()?s.orig||(jenO()?'etuda':''):jenO()?'karta':'';
 const OBR={};let orK='',orO=null;const obrStr=n=>{const k=PUB.id+'/'+n;return OBR[k]=OBR[k]||Vstup.obraz('strany/'+k).catch(e=>{delete OBR[k];throw e})};
-function original(){const B=$('orb'),D=$('orig'),O=or();B.hidden=!maOr();$('noty').classList.toggle('or',!!O);D.hidden=!O;if(B.hidden){D.textContent='';orK='';return}
+function original(){const B=$('orb'),D=$('orig'),O=or();document.body.classList.toggle('jen',jenO());B.hidden=!maOr();$('noty').classList.toggle('or',!!O);D.hidden=!O;if(B.hidden){D.textContent='';orK='';if(jenO()){const c=cv(),k=el('div',{className:'karta'},el('b',{textContent:c.jen===2?'Noty tu nejsou':'Strana partu tu není'}),el('p',{textContent:c.jen===2?'Skladba nebo vydání je ještě chráněné.':'Na webu strany partů nejsou, dokud není ověřené, že je vydání volné. Strany jsou jen v soukromé verzi cvičebny.'}));if(c.odkaz)k.append(el('a',{href:c.odkaz,target:'_blank',rel:'noopener',textContent:'Otevřít v Národní digitální knihovně'}));D.append(k)}return}
  const st=PUB.strany.m[cv().id],seg=(L,a,f)=>{const g=el('div',{className:'seg'});for(const[v,t]of L){const b=el('button',{textContent:t,onclick:()=>f(v)});b.setAttribute('aria-pressed',v===a);g.append(b)}return g},zm=v=>{s.orig=v;uloz();original();if(!v){klicS='';sazba()}};
- B.classList.toggle('lep',O==='cela');B.textContent='';B.append(seg([['','Přepis'],['etuda','Originál']],O?'etuda':'',zm));
+ B.classList.toggle('lep',O==='cela');B.textContent='';if(!jenO())B.append(seg([['','Přepis'],['etuda','Originál']],O?'etuda':'',zm));
  if(O){B.append(seg([['etuda','Tahle etuda'],['cela','Celá publikace']],O,zm));
   if(O==='cela'){const v=el('select',{onchange:e=>na(+e.target.value)});v.setAttribute('aria-label','Strana');for(let i=1;i<=PUB.strany.n;i++)v.append(el('option',{value:i,textContent:'Strana '+i+' z '+PUB.strany.n}));v.value=st[0][0];B.append(v)}
   if(PUB.strany.pozn)B.append(el('small',{textContent:PUB.strany.pozn}))}
@@ -178,7 +178,8 @@ const OBT=[['Každý den','Rozcvičky pro všechny. Vyber si cvičení podle sv�
  ['Začátečníci','První roky hraní. Jednoduché rytmy a malý rozsah.',['hejda','cornette1','cornette']],
  ['1. a 2. ročník konzervatoře','Základní etudy, zpěvný tón a jistá artikulace.',['kopprasch','vobaron34','rochut1']],
  ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','rochut2','kopprasch5']],
- ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence','usak']]];
+ ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence','usak']],
+ ['Orchestr','Sóla z orchestrálních partů, na konkurzy i do cvičebny.',['sola']]];
 function deskyPub(sl){pokr(!!sl);vpSl=sl;$('okna').classList.toggle('sl',!!sl);const V=$('okna'),G=$('vpg');G.textContent='';$('vpz').hidden=!sl&&!PUB.id;$('vpk').textContent=sl||(Vstup.profil.jmeno?'Co dnes, '+Vstup.profil.jmeno+'?':'Co budeš cvičit?');for(const e of document.querySelectorAll('.nas3,#zmeny'))e.hidden=!!sl;if(sl){$('inst').dataset.byl=$('inst').hidden?'':'1';$('inst').hidden=true}else if($('inst').dataset.byl)$('inst').hidden=false;
  const hot=p=>Object.keys(PO).filter(x=>x.startsWith(p.id+'/')).length;
  const deska=(p,i)=>{const n=hot(p),b=el('button',{className:'okn',onclick:async()=>{b.disabled=true;try{const h=HI.find(h=>h.p===p.id);if(h&&PUB.id!==p.id)s.cv=h.id;await otevriPub(p.id);V.hidden=true;document.body.style.overflow='';vpOk&&vpOk();vpOk=null}catch(e){b.disabled=false;hlaska('Publikace se nenačetla. Zkontroluj připojení.')}}},p.titul?el('img',{src:p.titul,alt:'Titulní strana'}):el('i',{},el('small',{textContent:p.autor}),el('b',{textContent:p.nazev})),el('span',{},el('strong',{textContent:p.nazev}),p.slozka?'':p.autor,el('em',{textContent:(n?n+' z ':'')+p.pocet+' cvičení'})),el('u'));const[B,T]=BARVY[i%BARVY.length];b.style.cssText=`--b:${B};--t:${T};--p:${n/p.pocet*100}%`;G.append(b)};
@@ -241,7 +242,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798837495'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798838014'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};
