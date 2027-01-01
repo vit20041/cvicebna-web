@@ -178,7 +178,7 @@ function pokr(ven){const P=$('pokr'),otv=P.querySelector('.mpz')?.open;P.textCon
 const OBT=[['Každý den','Rozcvičky pro všechny. Vyber si cvičení podle své úrovně.',['remington','edwards','clarke','irons','colin']],
  ['Začátečníci','První roky hraní. Jednoduché rytmy a malý rozsah.',['hejda','cornette1','cornette']],
  ['1. a 2. ročník konzervatoře','Základní etudy, zpěvný tón a jistá artikulace.',['kopprasch','vobaron34','rochut1']],
- ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','rochut2','kopprasch5','alt1']],
+ ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','mantia','rochut2','kopprasch5','alt1']],
  ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence','usak']],
  ['Orchestr','Sóla z orchestrálních partů, na konkurzy i do cvičebny.',['sola']]];
 function deskyPub(sl){pokr(!!sl);vpSl=sl;$('okna').classList.toggle('sl',!!sl);const V=$('okna'),G=$('vpg');G.textContent='';$('vpz').hidden=!sl&&!PUB.id;$('vpk').textContent=sl||(Vstup.profil.jmeno?'Co dnes, '+Vstup.profil.jmeno+'?':'Co budeš cvičit?');for(const e of document.querySelectorAll('.nas3,#zmeny'))e.hidden=!!sl;if(sl){$('inst').dataset.byl=$('inst').hidden?'':'1';$('inst').hidden=true}else if($('inst').dataset.byl)$('inst').hidden=false;
@@ -245,7 +245,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798840906'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798841454'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};
