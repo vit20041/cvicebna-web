@@ -80,10 +80,10 @@ function stav(cv,vol){const NA=NASTROJE[vol.nastroj],sem=(vol.posun||0),alt=vol.
   const KO=i===U.length-1&&cv.koda&&u.nazev&&(cv.koda.pol===undefined||cv.koda.pol===u.pol)?cv.koda:null,kT=KO&&inter(N(KO.ton),u.ton),kI=u.takty.reduce((a,t)=>a+t.noty.filter(o=>!o.pauza).length,0);
   if(KO)noty(KO.noty).forEach(b=>u.takty.push({del:b.del,noty:b.noty.map(o=>o.pauza?{...o}:(()=>{const n=tr(o.n,kT);return{...o,i:o.i+kI,n,m:midi(n),lab:''}})())}));
   if(vol.pol==='vse'&&NA.pol)doplnPol(u,cv,{dm:alt?5:h3?12:0,vent:!alt&&!h3,hmaty:ba,prev:l=>ba?HL(l):l});
-  const A=(cil)=>{const V=[];let b=0;const pr=(s,d)=>{let a;if(vol.harm==='bordun'){const z=s[0]==='*'&&cil?cil:u;a=akord('Bb5',z.tB,z.ton,z.mol);a={...a,bordun:1}}
+  const A=(cil)=>{const V=[];let b=0;const pr=(s,d)=>{let a;if(vol.harm==='bordun'&&cv.zaklady){a=akord(/^[A-G][b#]*/.exec(s)[0]+'5',u.t,u.ton,u.mol)}else if(vol.harm==='bordun'){const z=s[0]==='*'&&cil?cil:u;a=akord('Bb5',z.tB,z.ton,z.mol);a={...a,bordun:1}}
      else if(s[0]==='*'){if(!cil)a=akord('Bb',u.tB,u.ton,false);else a=akord(s==='*V7sus'?'F7sus':'F7',cil.tB,cil.ton,false)}
      else if(s==='@'||s==='@m')a=akord(cv.mol||s==='@m'?'Bbm':'Bb',u.tB,u.ton,!!cv.mol);else a=akord(s,u.t,u.ton,u.mol);V.push({b,d,a});b+=d};
-    AK.forEach(tk=>tk.forEach(([s,d])=>pr(rozs&&s[0]==='*'?'@':s,d)));if(cv.melodie&&vol.harm==='bordun')V.forEach(x=>x.a=akord('Bb5',u.tB,u.ton,u.mol));if(KO){const d=u.takty.slice(vz.length).reduce((a,t)=>a+t.del,0);V.push({b,d,a:akord(vol.harm==='bordun'?KO.akord.replace(/m?$/,'5'):KO.akord,kT,u.ton,u.mol)});b+=d}u.delN=b;
+    AK.forEach(tk=>tk.forEach(([s,d])=>pr(rozs&&s[0]==='*'?'@':s,d)));if(cv.melodie&&vol.harm==='bordun'&&!cv.zaklady)V.forEach(x=>x.a=akord('Bb5',u.tB,u.ton,u.mol));if(KO){const d=u.takty.slice(vz.length).reduce((a,t)=>a+t.del,0);V.push({b,d,a:akord(vol.harm==='bordun'?KO.akord.replace(/m?$/,'5'):KO.akord,kT,u.ton,u.mol)});b+=d}u.delN=b;
     if(rozs&&cil){if(vol.harm!=='bohata'||!cv.bohata)V.push({b,d:delT,a:akord(vol.harm==='bordun'?'Bb5':cv.mol?'Bbm':'Bb',cil.tB,cil.ton,!!cv.mol)});else{pr('*V7sus',delT/2);pr('*V7',delT/2)}}
     const o=[];for(const x of V){const l=o[o.length-1];if(l&&l.a.klic===x.a.klic)l.d+=x.d;else o.push({...x})}return o};
   u.tB=inter(N('Bb2'),u.ton);U[i].A=A;u.navic=rozs&&dalsi});
