@@ -160,7 +160,7 @@ const OBT=[['Každý den','Rozcvičky pro všechny. Vyber si cvičení podle sv�
  ['Začátečníci','První roky hraní. Jednoduché rytmy a malý rozsah.',['hejda','cornette1','cornette']],
  ['1. a 2. ročník konzervatoře','Základní etudy, zpěvný tón a jistá artikulace.',['kopprasch','vobaron34','rochut1']],
  ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','rochut2']],
- ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence']]];
+ ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence','usak']]];
 function deskyPub(sl){pokr(!!sl);vpSl=sl;$('okna').classList.toggle('sl',!!sl);const V=$('okna'),G=$('vpg');G.textContent='';$('vpz').hidden=!sl&&!PUB.id;$('vpk').textContent=sl||(Vstup.profil.jmeno?'Co dnes, '+Vstup.profil.jmeno+'?':'Co budeš cvičit?');for(const e of document.querySelectorAll('.nas3,#zmeny'))e.hidden=!!sl;if(sl){$('inst').dataset.byl=$('inst').hidden?'':'1';$('inst').hidden=true}else if($('inst').dataset.byl)$('inst').hidden=false;
  const hot=p=>Object.keys(PO).filter(x=>x.startsWith(p.id+'/')).length;
  const deska=(p,i)=>{const n=hot(p),b=el('button',{className:'okn',onclick:async()=>{b.disabled=true;try{const h=HI.find(h=>h.p===p.id);if(h&&PUB.id!==p.id)s.cv=h.id;await otevriPub(p.id);V.hidden=true;document.body.style.overflow='';vpOk&&vpOk();vpOk=null}catch(e){b.disabled=false;hlaska('Publikace se nenačetla. Zkontroluj připojení.')}}},p.titul?el('img',{src:p.titul,alt:'Titulní strana'}):el('i',{},el('small',{textContent:p.autor}),el('b',{textContent:p.nazev})),el('span',{},el('strong',{textContent:p.nazev}),p.slozka?'':p.autor,el('em',{textContent:(n?n+' z ':'')+p.pocet+' cvičení'})),el('u'));const[B,T]=BARVY[i%BARVY.length];b.style.cssText=`--b:${B};--t:${T};--p:${n/p.pocet*100}%`;G.append(b)};
@@ -223,7 +223,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798802331'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798803305'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};
