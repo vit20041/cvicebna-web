@@ -1,48 +1,203 @@
 [
  {
-  "kdy": "1. 1. 2027",
+  "nazev": "Novinky jsou zase nahoře a mají časy",
   "co": [
-   "Vobaron, 40 etud: celý sešit. Všech 40 etud podle pařížského vydání z 19. století",
-   "U sešitů bez metronomických čísel je u tempa napsáno „návrh“",
-   "Nový sešit: Clarke, Setting Up Drills. 38 ranních rozcviček převedených z trubky na trombon; baskřídlovka v houslovém klíči vidí původní noty",
-   "Nový sešit: Blaževič, Sekvence. 26 cvičení, která posouvají jednu větu po stupních nahoru a zase dolů. Klíče se střídají jako v sešitu (basový, tenorový, altový)",
-   "Nový sešit: Melodious Etudes 3 (Bordogni, Rochut), etudy 91 až 120. Celý Rochut je tím hotový, všech 120 etud",
-   "Nový sešit: Melodious Etudes 2 (Bordogni, Rochut), etudy 61 až 90. Všechny s doprovodem a radami",
-   "Nový sešit: Félix Vobaron, 34 etud. Všechny s doprovodem, radami a náhradními polohami ze sešitu",
-   "Nový vzhled: přehled s trombonem, přehlednější hlavička etudy a větší tlačítka",
-   "Šipka zpět na telefonu vrací na přehled a zavírá otevřená okna, aplikaci ukončí až z úvodní stránky",
-   "Seznam Co jsem hrál jde mazat, po jednom cvičení i celý",
-   "Nový blok Ozdoby a trylky ve složce Moje etudy: 39 cvičení pro trombon, altový trombon, basový trombon a baskřídlovku. Přírazy, obaly, škola trylků ve všech polohách, glissanda a jazzové efekty",
-   "Melodious Etudes 1 (Bordogni, Rochut) jsou celé, všech 60 etud s doprovodem, radami a polohami",
-   "Ukázka teď ozdoby opravdu hraje: přírazy, trylky, obaly, nátryly i glissanda, a to ve všech sešitech",
-   "Moje poznámky: poslední poznámku vidíš přímo nad notami, všechny najdeš na úvodní stránce. Každý záznam jde upravit i smazat",
-   "Moje etudy: opravená harmonie u 117 etud, doprovod teď lépe drží tóninu",
-   "Noty zvětšíš a zmenšíš roztažením dvou prstů přímo na papíře, na počítači klávesou Ctrl a kolečkem. Řádky se hned znovu zalomí, takže není potřeba posouvat do strany",
-   "Kopprasch: způsoby cvičení z původního vydání u etud 4, 6, 8, 10, 12 a 36. Poznáš je podle oranžového štítku v seznamu. Vybereš číslo nad notami a celá etuda se přepíše do té artikulace",
-   "Ladička přímo u not: tlačítko dole vedle přehrávání ukáže nad notami tón a odchylku, i když hraje doprovod. Nejlíp funguje se sluchátky",
-   "Čísla poloh (u baskřídlovky a trubky hmatů) jsou u každé noty. Pod tlačítkem Aa přepneš na jen ta z originálu, nebo je vypneš",
-   "Aplikace i web začínají vždy na výběru sešitů. Kdo je přihlášený jménem, má nahoře Pokračovat od taktu, kde skončil, a přehled, co hrál",
-   "Seznam cvičení jde řadit podle čísla nebo podle úrovně, šipky pak jdou ve stejném pořadí",
+   "Seznam změn je hned pod ladičkou a metronomem, ne až pod všemi sešity",
+   "U každé změny je datum, čas a co v ní přibylo. Nové od tvé poslední návštěvy mají puntík"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "11:41"
+ },
+ {
+  "nazev": "Cornette, Škola pro trombon, 2. díl",
+  "co": [
+   "20 lekcí ve všech tóninách: ke každé cvičení a dvojhlas",
+   "6 velkých etud",
+   "Dvojhlasy: u Cornetta hraje druhý hlas přehrávač. Vybereš si 1. nebo 2. hlas a hlasitost druhého nastavíš posuvníkem"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "11:41"
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "11:21",
+  "nazev": "Vobaron, celých 40 etud",
+  "co": [
+   "Přibylo 23 etud z 2. sešitu (18 až 40), sešit je tím kompletní"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "10:52",
+  "nazev": "Vobaron, 40 etud: 1. sešit",
+  "co": [
+   "Etudy 1 až 17 podle pařížského vydání z 19. století, s doprovodem a radami",
+   "U sešitů bez metronomických čísel je u tempa napsáno „návrh“"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "5:46",
+  "nazev": "Clarke, Setting Up Drills",
+  "co": [
+   "38 ranních rozcviček převedených z trubky na trombon",
+   "Baskřídlovka v houslovém klíči vidí původní noty"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "5:41",
+  "nazev": "Blaževič, Sekvence",
+  "co": [
+   "26 cvičení, která posouvají jednu větu po stupních nahoru a zase dolů",
+   "Klíče se střídají jako v sešitu (basový, tenorový, altový)",
+   "Osminové takty mají trámce po dobách, čísla triol už nejdou přes noty"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "3:58",
+  "nazev": "Melodious Etudes 3",
+  "co": [
+   "Etudy 91 až 120 (Bordogni, Rochut). Celý Rochut je tím hotový, všech 120 etud",
    "Metronom drží správnou těžkou dobu i v etudách, kde se takt uprostřed mění"
   ]
  },
  {
-  "kdy": "31. 12. 2026",
+  "kdy": "1. 1. 2027",
+  "cas": "3:21",
+  "nazev": "Melodious Etudes 2",
   "co": [
-   "Kopprasch op. 6 je celý: všech 60 etud v basovém klíči pro trombon, s harmonií a radami",
-   "Ladička, tóny k intonaci a samostatný metronom. Otevřeš je v přehledu nebo ladičkou nahoře nad notami",
+   "Etudy 61 až 90 (Bordogni, Rochut), všechny s doprovodem a radami"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "2:26",
+  "nazev": "Vobaron, 34 etud",
+  "co": [
+   "Všechny s doprovodem, radami a náhradními polohami ze sešitu"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "1:52",
+  "nazev": "Nový vzhled",
+  "co": [
+   "Nový vzhled: přehled s trombonem, přehlednější hlavička etudy a větší tlačítka",
+   "Šipka zpět na telefonu vrací na přehled a zavírá otevřená okna, aplikaci ukončí až z úvodní stránky",
+   "Seznam Co jsem hrál jde mazat, po jednom cvičení i celý"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "1:45",
+  "nazev": "Melodious Etudes 1 celé",
+  "co": [
+   "Všech 60 etud s doprovodem, radami a polohami"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "1:36",
+  "nazev": "Ozdoby a trylky, poznámky",
+  "co": [
+   "Nový blok Ozdoby a trylky ve složce Moje etudy: 39 cvičení pro trombon, altový trombon, basový trombon a baskřídlovku. Přírazy, obaly, škola trylků ve všech polohách, glissanda a jazzové efekty",
+   "Ukázka teď ozdoby opravdu hraje: přírazy, trylky, obaly, nátryly i glissanda, a to ve všech sešitech",
+   "Moje poznámky: poslední poznámku vidíš přímo nad notami, všechny najdeš na úvodní stránce. Každý záznam jde upravit i smazat"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "1:08",
+  "nazev": "Melodious Etudes 1, oprava harmonie",
+  "co": [
+   "Prvních 16 etud z Melodious Etudes 1",
+   "Moje etudy: opravená harmonie u 117 etud, doprovod teď lépe drží tóninu"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "0:44",
+  "nazev": "Přibližování not prsty",
+  "co": [
+   "Noty zvětšíš a zmenšíš roztažením dvou prstů přímo na papíře, na počítači klávesou Ctrl a kolečkem. Řádky se hned znovu zalomí, takže není potřeba posouvat do strany"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "0:37",
+  "nazev": "Kopprasch: způsoby cvičení",
+  "co": [
+   "Kopprasch: způsoby cvičení z původního vydání u etud 4, 6, 8, 10, 12 a 36. Poznáš je podle oranžového štítku v seznamu. Vybereš číslo nad notami a celá etuda se přepíše do té artikulace"
+  ]
+ },
+ {
+  "kdy": "1. 1. 2027",
+  "cas": "0:22",
+  "nazev": "Ladička u not, polohy a pokračování",
+  "co": [
+   "Ladička přímo u not: tlačítko dole vedle přehrávání ukáže nad notami tón a odchylku, i když hraje doprovod. Nejlíp funguje se sluchátky",
+   "Čísla poloh (u baskřídlovky a trubky hmatů) jsou u každé noty. Pod tlačítkem Aa přepneš na jen ta z originálu, nebo je vypneš",
+   "Aplikace i web začínají vždy na výběru sešitů. Kdo je přihlášený jménem, má nahoře Pokračovat od taktu, kde skončil, a přehled, co hrál",
+   "Seznam cvičení jde řadit podle čísla nebo podle úrovně, šipky pak jdou ve stejném pořadí"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "21:56",
+  "nazev": "Kopprasch op. 6 celý",
+  "co": [
+   "Přibyly etudy 21 až 60, všech 60 je v basovém klíči pro trombon, s harmonií a radami"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "21:38",
+  "nazev": "Ladička, tóny a metronom",
+  "co": [
+   "Ladička, tóny k intonaci a samostatný metronom. Otevřeš je v přehledu nebo ladičkou nahoře nad notami"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "21:33",
+  "nazev": "Moje etudy a nové rozložení na mobilu",
+  "co": [
    "Složka Moje etudy: čtyři sbírky s doprovodem pro tenorový, altový a basový trombon a baskřídlovku, celkem 213 etud, a odkaz na web Trombon – noty a plány",
    "Nové rozložení na mobilu: na šířku noty přes celý displej a úzký sloupek ovládání, výběr cvičení je pod tlačítkem nabídky",
    "Tlačítko Aa mění velikost not. V něm je i zobrazení jen not přes celý displej",
+   "Ve Zvuku je volba Jen metronom: žádný doprovod, jen rovné doby"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "21:16",
+  "nazev": "Čitelnější noty a přehled sešitů",
+  "co": [
    "Noty se nemačkají: řádky se lámou podle skutečné šířky taktů a obloučky už nejdou přes posuvky",
    "V seznamu cvičení se už neopakují nadpisy úrovní",
    "Klidnější rytmus: rovné čtvrťové doby, bez synkop a osminek navíc",
-   "Ve Zvuku je volba Jen metronom: žádný doprovod, jen rovné doby",
    "V přehledu jsou titulní strany sešitů",
    "Nad notami je tlačítko Přehled, kterým se vrátíš k výběru sešitu",
    "V přehledu je tlačítko, které přidá cvičebnu na plochu jako aplikaci",
-   "Edwards: Lip Slurs celý, všech 200 cvičení",
    "Akordové značky jsou vždy nad notami, čísla poloh pod notami"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "21:02",
+  "nazev": "Kopprasch, začátek",
+  "co": [
+   "Etudy 1 až 20"
+  ]
+ },
+ {
+  "kdy": "31. 12. 2026",
+  "cas": "20:49",
+  "nazev": "Web cvičebny je spuštěný",
+  "co": [
+   "Edwards: Lip Slurs celý, všech 200 cvičení"
   ]
  }
 ]
