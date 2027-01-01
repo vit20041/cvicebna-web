@@ -24,10 +24,10 @@ class Stul{constructor(ctx,mix){this.ctx=ctx;this.mix=mix;const c=ctx.createDyna
  hl(k){return Math.pow((this.mix[k]??0)/100,2)}
  hlas(k){for(const g of[this.sk[k],this.skR[k]])g.gain.setTargetAtTime(this.hl(k),this.ctx.currentTime,.04)}
  // spustí tón; vrátí funkci na ukončení v čase
- ton(k,m,c,t,v,at,A,od=0){const[f,,g]=I[k],B=BUF[f];if(!B)return null;let z;if(typeof m==='string'){z=B.z.find(x=>x[0]===m);if(!z)return null}else{z=B.z[0];for(const x of B.z)if(Math.abs(x[0]-m)<Math.abs(z[0]-m))z=x}
-  const n=this.ctx.createBufferSource(),e=this.ctx.createGain(),s=B.p+z[1];n.buffer=B.b;const r=typeof m==='string'?1:Math.pow(2,(m-z[0]+c/100)/12)*A/440;n.playbackRate.value=r;n.connect(e);e.connect(this.ch[k]);const lp=z.length>3;if(lp){n.loop=true;n.loopStart=s+z[3];n.loopEnd=s+z[4]}
+ ton(k,m,c,t,v,at,A,od=0,x=null){const[f,,g]=I[k],B=BUF[f];if(!B)return null;let z;if(typeof m==='string'){z=B.z.find(x=>x[0]===m);if(!z)return null}else{z=B.z[0];for(const x of B.z)if(Math.abs(x[0]-m)<Math.abs(z[0]-m))z=x}
+  const n=this.ctx.createBufferSource(),e=this.ctx.createGain(),s=B.p+z[1];n.buffer=B.b;const r=typeof m==='string'?1:Math.pow(2,(m-z[0]+c/100)/12)*A/440;n.playbackRate.value=r;if(x&&x.frul){const lf=this.ctx.createOscillator(),lg=this.ctx.createGain(),vg=this.ctx.createGain();lf.frequency.value=23;lg.gain.value=.42;vg.gain.value=.58;lf.connect(lg);lg.connect(vg.gain);n.connect(vg);vg.connect(e);lf.start(t);lf.stop(t+30)}else n.connect(e);e.connect(this.ch[k]);const lp=z.length>3;if(lp){n.loop=true;n.loopStart=s+z[3];n.loopEnd=s+z[4]}
   t=Math.max(t,this.ctx.currentTime);const V=v*g;e.gain.setValueAtTime(0,t);if(at>.004){e.gain.linearRampToValueAtTime(V,t+at)}else e.gain.setValueAtTime(V,t);
-  if(lp)n.start(t,s+(od||(at>.1?.05:0)));else n.start(t,s,z[2]/1);const o={n,e,V,t,at};this.ziv.add(o);n.onended=()=>{this.ziv.delete(o);e.disconnect()};
+  if(x&&x.oh){const P=n.playbackRate,y=s_=>r*Math.pow(2,s_/12);P.setValueAtTime(y(x.oh0||0),t);for(const[dt,st]of x.oh)P.exponentialRampToValueAtTime(y(st),t+dt)}if(x&&x.zt){e.gain.setValueAtTime(V,t+x.zt[0]);e.gain.linearRampToValueAtTime(V*.05,t+x.zt[1])}if(lp)n.start(t,s+(od||(at>.1?.05:0)));else n.start(t,s,z[2]/1);const o={n,e,V,t,at};this.ziv.add(o);n.onended=()=>{this.ziv.delete(o);e.disconnect()};
   o.konec=(q,rel)=>{q=Math.max(q,this.ctx.currentTime,t);const p=e.gain;const tv=q<t+at?V*(q-t)/at:V;if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(q);else{p.cancelScheduledValues(q);p.setValueAtTime(tv,q)}p.setTargetAtTime(0,q,rel/3.2);n.stop(q+rel*2);o.hotovo=1};return o}
  ticho(rel=.12){for(const o of this.ziv)try{o.konec(this.ctx.currentTime,rel)}catch(e){}}}
 
@@ -67,13 +67,31 @@ function aranz(u,sm,cv,styl,cist,spq){if(styl==='metronom')return[];const ak=sm?
   if(!ruzne&&R==='sest')for(let b=0;b<del-1e-6;b+=3){bas(b,1.4,0,1);if(b+1.5<del-1e-6)bas(b+1.5,1.2,1,.8);[1,2,3,4,3,2].forEach((j,i)=>{const o=v1(b+i*.5),[m,c]=ton(o,j);add('kl',b+i*.5,Math.min(1.5,o.x.b+o.x.d-b-i*.5),m,c,i%3?.55:.75,0,.3)});}}
  return E}
 
+/* Ozdoby v ukázce: z jedné noty udělá skutečně znějící tóny. Délky ve čtvrtích, časy ozdob v sekundách přes spq. */
+const KRF=[3,0,4,1,5,2,6],PCN=[0,2,4,5,7,9,11];
+function soused(n,sm,f){let p=n.p+sm,o=n.o;if(p>6){p-=7;o++}if(p<0){p+=7;o--}const a=f>0?+(KRF.indexOf(p)<f):f<0?-(6-KRF.indexOf(p)<-f):0;return 12*(o+1)+PCN[p]+a}
+function ozdoba(o,h,dal,spq,f,pred,od){const q=x=>x/spq,L=[],T=(b,d,m,x={})=>{const e={...h,b,d,m,re:.05,at:.012,...x};L.push(e);return e};let b=h.b,k=h.b+h.d;
+ if(o.pre){const M=o.pre.map(Hudba.midi);if(o.dlp){const d=Math.abs(o.d*4/3-Math.round(o.d*4/3))<1e-6&&o.tec?o.d*2/3:o.d/2;T(b,d,M[0],{v:.9,re:.08});b+=d}else{const g=Math.min(q(M.length>2?.075:M.length>1?.085:.07),h.d*.5/M.length),z=M.length*g,pr=pred&&!od&&pred.b+pred.d>=b-1e-6&&pred.d>z*1.6;let x=pr?b-z:b;if(pr)pred.d=b-z-pred.b;else b+=z;for(const m of M){T(x,g,m,{at:.01,v:.72});x+=g}}}
+ const po=o.po?o.po.map(Hudba.midi):[],pg=Math.min(q(.1),(k-b)*.3/Math.max(1,po.length)),kp=k-po.length*pg;
+ if(o.tr){const H=soused(o.n,1,f),dl=kp-b;let n=Math.max(3,Math.round(dl/q(.105)));if(n%2===0)n++;const zac=Math.min(q(.16),dl*.2),kr=(dl-zac)/(n-1);T(b,zac,o.m);for(let i=1;i<n;i++)T(b+zac+(i-1)*kr,kr,i%2?H:o.m,{at:.008,v:.76})}
+ else if(o.prl){const g=Math.min(q(.085),(kp-b)*.25);T(b,g,o.m);T(b+g,g,soused(o.n,1,f),{at:.008});T(b+2*g,kp-b-2*g,o.m,{at:.008})}
+ else if(o.ob){const g=Math.min(q(.13),(kp-b)*.15),z=kp-4*g;T(b,z-b,o.m);[soused(o.n,1,f),o.m,soused(o.n,-1,f),o.m].forEach((m,i)=>T(z+i*g,g,m,{at:.008,v:.76}))}
+ else{const e=T(b,kp-b,o.m,{at:b>h.b?.01:h.at,re:h.re}),s=(kp-b)*spq,O=[];if(o.sk&&dal&&!dal.pauza)O.push([s*.3,0],[s*.97,dal.m-o.m]);const x=o.ef;
+  if(x==='scoop')e.oh0=-2.5,O.push([.05,-2.2],[.2,0]);if(x==='plop')e.oh0=6,O.push([.03,5],[.17,0]);
+  if(x==='fall'){O.push([s*.4,0],[s*.95,-7]);e.zt=[s*.45,s*.97]}if(x==='doit'){O.push([s*.45,0],[s*.95,7]);e.zt=[s*.55,s*.97]}
+  if(x==='bend')O.push([s*.3,0],[s*.52,-1.3],[s*.62,-1.3],[s*.82,0]);if(x==='ghost')e.v*=.22;
+  if(x==='vib')for(let t=Math.min(.35,s*.25),i=0;t<s-.05;t+=.095,i++)O.push([t,i%2?-.38:.38]);
+  if(x==='shake')for(let t=.12,i=0;t<s-.05;i++){const v=i%2?0:3;O.push([t,v],[t+.055,v]);t+=.085}
+  if(x==='frul')e.frul=1;if(O.length)e.oh=O}
+ po.forEach((m,i)=>T(kp+i*pg,pg,m,{at:.008,v:.76}));L[L.length-1].re=h.re;return L}
+
 /* Přehrávač */
 class Hrac{constructor(ctx,mix,na){this.ctx=ctx;this.st=new Stul(ctx,mix);this.na=na||{};this.fr=[];this.hraje=false;this.vol={bpm:72,cist:true,A:442,styl:'smycce',odpocet:true,smycka:false}}
  set(v){Object.assign(this.vol,v)}
  spq(b){const cv=this.S.cv,q=60/(this.vol.bpm*cv.j);if(cv.tempa&&b!==undefined)for(const[o,d,x,y]of cv.tempa)if(b>=o&&b<d)return q*(x+(y-x)*Math.min(1,(b-o+.5)/(d-o)));return q}
  usek(k,od=0){const S=this.S,u=S.U[k],sm=this.vol.smycka&&S.U.length>0,E=[],cv=S.cv,ceka=S.vol.navaz==='ceka'&&u.navic&&!sm;this.k=k;const del=sm?u.delS:u.del;
   for(const e of aranz(u,sm,cv,this.vol.styl,this.vol.cist,this.spq())){let{b,d}=e;if(b+d<=od+1e-6)continue;if(b<od){if(!I[e.k]||!['smycce','zeste','bas'].includes(I[e.k][1])||e.k==='pz'||e.od)continue;d-=od-b;b=od}E.push({...e,b,d,typ:'ton'})}
-  let b0=0;const ak=sm?u.akS:u.ak,vk=Hudba.NASTROJE[S.vol.nastroj].pol==='snizec'||S.vol.nastroj==='tuba'?'vz':'vr';u.takty.forEach((t,ti)=>{let pv=null;t.noty.forEach(o=>{const b=b0+o.t;if(!o.pauza&&b>=od-1e-6){E.push({typ:'nota',b,id:`n${k}_${o.i}`});if(pv)pv.d+=o.d;else{const h={typ:'ton',b,d:o.stac?o.d*.55:o.d,k:vk,m:o.m,c:this.vol.cist?Hudba.centy(u,o.m,b,ak):0,v:.8,at:.03,re:.09,l:1};E.push(h);pv=o.vaz?h:null}if(!o.vaz)pv=null}});b0+=t.del});
+  let b0=0;const ak=sm?u.akS:u.ak,vk=Hudba.NASTROJE[S.vol.nastroj].pol==='snizec'||S.vol.nastroj==='tuba'?'vz':'vr';let posl=null;u.takty.forEach((t,ti)=>{let pv=null;t.noty.forEach((o,oi)=>{const b=b0+o.t;if(!o.pauza&&b>=od-1e-6){E.push({typ:'nota',b,id:`n${k}_${o.i}`});if(pv)pv.d+=o.d;else{const h={typ:'ton',b,d:o.stac?o.d*.55:o.d,k:vk,m:o.m,c:this.vol.cist?Hudba.centy(u,o.m,b,ak):0,v:o.acc?.95:.8,at:.03,re:.09,l:1};const Z=o.pre||o.po||o.tr||o.ob||o.prl||o.ef||o.sk?ozdoba(o,h,t.noty[oi+1]||(u.takty[ti+1]||{noty:[]}).noty[0],this.spq(b),u.pred||0,posl,od):[h];E.push(...Z);posl=Z[Z.length-1];pv=o.vaz?posl:null}if(!o.vaz)pv=null}else if(o.pauza)posl=null});b0+=t.del});
   const kr=cv.takt[1]===8?.5:1;for(let b=0,i=0;b<del-1e-6;b+=kr,i++)if(b>=od-1e-6){const m=b%S.delT;E.push({typ:'ton',b,d:.3,k:this.vol.styl==='metronom'?'bi':'me',l:1,m:m<1e-6?'klik1':'klik',c:0,v:m<1e-6?1:cv.takt[1]===8&&Math.abs(m-1.5)>.01?.45:.7,at:0,re:.05});}
   {let b=0;for(const t of u.takty){if(b>=od-1e-6&&b<del-1e-6)E.push({typ:'takt',b,k});b+=t.del}for(;b<del-1e-6;b+=S.delT)if(b>=od-1e-6)E.push({typ:'takt',b,k})}
   for(let b=Math.ceil(od*2)/2;b<del;b+=.5)E.push({typ:'nic',b});
@@ -86,7 +104,7 @@ class Hrac{constructor(ctx,mix,na){this.ctx=ctx;this.st=new Stul(ctx,mix);this.n
  tik(LOOK=.22){if(!this.hraje)return;const now=this.ctx.currentTime;if(this.T<now-.4&&!this.ceka)this.T=now+.03;
   let g=0;while(this.hraje&&!this.ceka&&g++<4000){const e=this.E[this.i],o=this.off[0];const b=o&&o.b<=(e?e.b:1e9)+1e-6?o.b:e.b;if(this.T+(b-this.B)*this.spq(this.B)>this.ctx.currentTime+LOOK)break;const t=this.cas(b);
    if(o&&o.b<=(e?e.b:1e9)+1e-6){this.off.shift();o.o.konec(t,o.re);continue}this.i++;this.udal(e,t)}}
- udal(e,t){if(e.typ==='ton'){if(I[e.k][1]==='vzor'&&!(this.st.mix.vzor>0)||e.k==='me'&&!(this.st.mix.metronom>0))return;const j=e.at>.1?0:(I[e.k][1]==='klavir'||e.k==='ha'?Math.random()*.008:0);const dyn=this.dyn(e.b);const o=this.st.ton(e.k,e.m,e.c,t+j,e.v*(e.k==='me'||e.l?1:dyn),e.at,this.vol.A,e.od);if(o&&typeof e.m!=='string'){const q={b:e.b+e.d-(e.l?.0:0),o,re:e.re};let i=this.off.findIndex(x=>x.b>q.b);if(i<0)i=this.off.length;this.off.splice(i,0,q)}}
+ udal(e,t){if(e.typ==='ton'){if(I[e.k][1]==='vzor'&&!(this.st.mix.vzor>0)||e.k==='me'&&!(this.st.mix.metronom>0))return;const j=e.at>.1?0:(I[e.k][1]==='klavir'||e.k==='ha'?Math.random()*.008:0);const dyn=this.dyn(e.b);const o=this.st.ton(e.k,e.m,e.c,t+j,e.v*(e.k==='me'||e.l?1:dyn),e.at,this.vol.A,e.od,e.oh||e.frul?e:null);if(o&&typeof e.m!=='string'){const q={b:e.b+e.d-(e.l?.0:0),o,re:e.re};let i=this.off.findIndex(x=>x.b>q.b);if(i<0)i=this.off.length;this.off.splice(i,0,q)}}
   else if(e.typ==='takt'||e.typ==='nota')this.fr.push({t,typ:e.typ,id:e.id,k:this.k,b:e.b});
   else if(e.typ==='cekej'){this.ceka=true;const n=this.S.U[this.k+1];this.fr.push({t,typ:'ceka',k:this.k+1});this.drz=this.akordDrz(n,t+.05)}
   else if(e.typ==='konec'){for(const o of this.off)o.o.konec(t,o.re);const U=this.S.U;let n=this.vol.smycka?this.k:this.k+1;if(n>=U.length){this.hraje=false;this.fr.push({t:t+.3,typ:'konec'});return}this.usek(n)}}
