@@ -12,6 +12,8 @@ async function zHesla(h){const m=await crypto.subtle.importKey('raw',new TextEnc
 const txt=u=>new TextDecoder().decode(u);
 async function over(k){await odemkni(k,zamek.zkouska);klic=k;if(zamek.zaznam)form=JSON.parse(txt(await odemkni(k,zamek.zaznam)))}
 async function data(cesta){const r=await fetch(cesta);if(!r.ok)throw Error('Soubor '+cesta+' se nestáhl');const j=await r.json();return j&&j.zamek?JSON.parse(txt(await odemkni(klic,j.zamek))):j}
+/* strana originálu: na webu zašifrovaná (.bin), jinde obrázek */
+async function obraz(c){if(!window.WEB)return c+'.webp';const r=await fetch(c+'.bin');if(!r.ok)throw Error(c);const b=new Uint8Array(await r.arrayBuffer());return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},klic,b.slice(12))],{type:'image/webp'}))}
 /* záznam pro správce: fronta přežije i chvíli bez internetu */
 function posli(co){if(!form)return;const F=LS.g('cv-fronta')||[];F.push([jmeno||'Host',co,Date.now()]);LS.s('cv-fronta',F.slice(-100));vyprazdni()}
 let jede=false;async function vyprazdni(){if(jede||!form||!navigator.onLine)return;jede=true;try{let F=LS.g('cv-fronta')||[];while(F.length){const[j,c,t]=F[0],b=new URLSearchParams;b.set(form.jmeno,j);b.set(form.co,'Cvičebna '+new Date(t).toLocaleString('cs-CZ')+' | '+c);await fetch(form.url,{method:'POST',mode:'no-cors',body:b});F=(LS.g('cv-fronta')||[]).slice(1);LS.s('cv-fronta',F)}}catch(e){}jede=false}
@@ -30,4 +32,4 @@ function obrKdo(){return new Promise(ok=>{const v=$('vs');v.hidden=false;v.textC
 async function start(){if(window.WEB){zamek=await(await fetch('zamek.json')).json();try{const k=await dbg('klic'),z=await dbg('sul');if(!k||z!==zamek.sul)throw 0;await over(k)}catch(e){await obrHeslo()}}
  const p=LS.g('cv-posledni');if(p&&lide().includes(p)){jmeno=p;posli('návštěva')}else await obrKdo();if(!jmeno&&!window.WEB){const h=LS.g('cv-hoste')||[];h.push(new Date().toISOString());LS.s('cv-hoste',h.slice(-200))}vyprazdni()}
 async function prepni(){await obrKdo()}
-return{start,prepni,data,posli,profil,el}})();
+return{start,prepni,data,obraz,posli,profil,el}})();
