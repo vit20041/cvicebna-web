@@ -245,7 +245,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798842689'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798843054'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};
