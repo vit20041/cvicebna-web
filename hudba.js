@@ -115,7 +115,9 @@ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const D=480;
 function rozloz(d,mer){const o=[];let z=d;for(const x of[4,3,2,1.5,1,.75,.5,.25])while(z>=x-1e-6){o.push(x);z-=x}return o}
 const TY={4:['whole',0],3:['half',1],2:['half',0],1.5:['quarter',1],1:['quarter',0],.75:['eighth',1],.5:['eighth',0],.25:['16th',0]};
-function xml(S,{klic='bas',doprovod=false,znacky=true,sirka=900,zlomy=null}={}){const{U,cv,delT,vol}=S,TN=cv.textyN||{},TX=TN[vol.nastroj]||(NASTROJE[vol.nastroj].pol!=='snizec'&&TN.hmat)||cv.texty,K=KLICE[klic],PS=klic==='housleB'?[0,0]:NASTROJE[vol.nastroj].psano||[0,0],T=[K[3]+PS[0],K[4]+PS[1]],vic=doprovod,dK=(()=>{const c=tr(N('C4'),T);return kv(c.p,c.a)})();
+// dvojhlas: druhý hlas se vysází stejně jako první (bez akordů a popisků) a přidá jako další osnova
+const spodni=cv=>/ 2\. hlas/.test(cv.nazev||'');
+function xml(S,{klic='bas',doprovod=false,znacky=true,sirka=900,zlomy=null,oba=false}={}){const{U,cv,delT,vol}=S,TN=cv.textyN||{},TX=TN[vol.nastroj]||(NASTROJE[vol.nastroj].pol!=='snizec'&&TN.hmat)||cv.texty,K=KLICE[klic],PS=klic==='housleB'?[0,0]:NASTROJE[vol.nastroj].psano||[0,0],T=[K[3]+PS[0],K[4]+PS[1]],vic=doprovod,dK=(()=>{const c=tr(N('C4'),T);return kv(c.p,c.a)})();
  const kl=(s,l,o,n)=>`<clef${n?` number="${n}"`:''}><sign>${s}</sign><line>${l}</line>${o?`<clef-octave-change>${o}</clef-octave-change>`:''}</clef>`;
  const Tk=n=>{let r=cv.takt;for(const k in cv.takty||{})if(+k<=n)r=cv.takty[k];return r};const mt=`<time><beats>${cv.takt[0]}</beats><beat-type>${cv.takt[1]}</beat-type></time>`;
  const vyska=n=>`<pitch><step>${P[n.p]}</step>${n.a?`<alter>${n.a}</alter>`:''}<octave>${n.o}</octave></pitch>`;
@@ -146,7 +148,11 @@ function xml(S,{klic='bas',doprovod=false,znacky=true,sirka=900,zlomy=null}={}){
     B+=part('h',h=>h.v.filter(m=>m>=60).length?h.v.filter(m=>m>=60):[h.v[3]],stT,kl('G',2));C+=part('d',h=>[...new Set([h.b,...h.v.filter(m=>m<60)])],stB,kl('F',4))}
    b0+=tk.del})});
  const hl=vic?'<part-group type="start" number="1"><group-symbol>brace</group-symbol><group-barline>yes</group-barline></part-group>':'';
- return{xml:`<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name></part-name></score-part>${hl}${vic?'<score-part id="P2"><part-name></part-name></score-part><score-part id="P3"><part-name></part-name></score-part><part-group type="stop" number="1"/>':''}</part-list><part id="P1">${A}</part>${vic?`<part id="P2">${B}</part><part id="P3">${C}</part>`:''}</score-partwise>`,mapa}}
+ let DP='';const dole=oba&&cv.druhy&&spodni(cv);
+ if(oba&&cv.druhy){const c2={...cv,noty:cv.druhy,druhy:null,zpusoby:null,texty:null,textyN:null,klice:null,vb:null},x2=xml(stav(c2,{...vol,zpusob:0}),{klic,znacky:znacky&&dole,sirka:1e9}).xml;DP=/<part id="P1">([\s\S]*)<\/part>/.exec(x2)[1].replace(/<print new-system="yes"\/>/g,'').replace(/id="([nr])/g,'id="d$1');
+  if(dole){A=A.replace(/<harmony[\s\S]*?<\/harmony>/g,'');const Z=[...A.matchAll(/<measure number="\d+">(<print new-system="yes"\/>)?/g)].map(m=>m[1]||'');let q=0;DP=DP.replace(/<measure number="\d+">/g,m=>m+Z[q++]);A=A.replace(/<print new-system="yes"\/>/g,'')}}
+ const sk1=DP?'<part-group type="start" number="2"><group-symbol>bracket</group-symbol><group-barline>yes</group-barline></part-group>':'',sk2=DP?'<part-group type="stop" number="2"/>':'',P1='<score-part id="P1"><part-name></part-name></score-part>',P4=DP?'<score-part id="P4"><part-name></part-name></score-part>':'';
+ return{xml:`<?xml version="1.0" encoding="UTF-8"?><score-partwise version="4.0"><part-list>${sk1}${dole?P4+P1:P1+P4}${sk2}${hl}${vic?'<score-part id="P2"><part-name></part-name></score-part><score-part id="P3"><part-name></part-name></score-part><part-group type="stop" number="1"/>':''}</part-list>${dole?`<part id="P4">${DP}</part>`:''}<part id="P1">${A}</part>${DP&&!dole?`<part id="P4">${DP}</part>`:''}${vic?`<part id="P2">${B}</part><part id="P3">${C}</part>`:''}</score-partwise>`,mapa}}
 // zalomení řádků podle skutečné šířky taktů: svg = vysázené bez zalomení, sirka v jednotkách stránky. Takty se nikdy nestlačí pod přirozenou šířku.
 function rozvrh(svg,mapa,sirka){const M=[...svg.matchAll(/<g[^>]*class="measure"[\s\S]*?<path d="M(-?[\d.]+) -?[\d.]+ L(-?[\d.]+) /g)].map(m=>(m[2]-m[1])/10);if(M.length!==mapa.length)return null;
  const h=/class="(?:note|rest)"[\s\S]*?(?:translate\(|<use[^>]*x=")(\d+)/.exec(svg),h0=/class="measure"[\s\S]*?<path d="M(-?[\d.]+)/.exec(svg),hl=h&&h0?Math.max(0,(h[1]-h0[1])/10-90):250;
@@ -159,5 +165,5 @@ function skupiny(L,cv){const r=L.map(()=>''),g=cv.takt[1]===8?1.5:cv.takt[0]===3
  while(i<L.length){if(!kr(L[i])){i++;continue}let j=i;while(j+1<L.length&&kr(L[j+1])&&q(L[j+1])===q(L[i]))j++;
   if(j>i)for(let k=i;k<=j;k++){const w=k===i?'begin':k===j?'end':'continue';let x=`<beam number="1">${w}</beam>`;for(let v=2;v<=UR[L[k].typ];v++){const a=k>i&&UR[L[k-1].typ]>=v,b=k<j&&UR[L[k+1].typ]>=v;x+=`<beam number="${v}">${a&&b?'continue':a?'end':b?'begin':k===i?'forward hook':'backward hook'}</beam>`}r[k]=x}i=j+1}return r}
 const taktV=(cv,n)=>{let r=cv.takt;for(const k in cv.takty||{})if(+k<=n)r=cv.takty[k];return r};
-return{stav,xml,rozvrh,rozsahy,taktV,vedeni,centy,midi,tr,cesky,NASTROJE,KLICE,JMP,HMAT,noty,akordy,N,Zn}})();
+return{stav,xml,spodni,rozvrh,rozsahy,taktV,vedeni,centy,midi,tr,cesky,NASTROJE,KLICE,JMP,HMAT,noty,akordy,N,Zn}})();
 if(typeof module!=='undefined')module.exports=Hudba;
