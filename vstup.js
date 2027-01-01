@@ -13,7 +13,11 @@ const txt=u=>new TextDecoder().decode(u);
 async function over(k){await odemkni(k,zamek.zkouska);klic=k;if(zamek.zaznam)form=JSON.parse(txt(await odemkni(k,zamek.zaznam)))}
 async function data(cesta){const r=await fetch(cesta);if(!r.ok)throw Error('Soubor '+cesta+' se nestáhl');const j=await r.json();return j&&j.zamek?JSON.parse(txt(await odemkni(klic,j.zamek))):j}
 /* strana originálu: na webu zašifrovaná (.bin), jinde obrázek */
-async function obraz(c){if(!window.WEB)return c+'.webp';const r=await fetch(c+'.bin');if(!r.ok)throw Error(c);const b=new Uint8Array(await r.arrayBuffer());return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},klic,b.slice(12))],{type:'image/webp'}))}
+const BAL=20,baliky={};let rejs=null;
+async function zBaliku(c){const[id,n]=c.split('/').slice(-2),q=Math.floor((n-1)/BAL),z=q*BAL;rejs=rejs||fetch('strany/rejstrik.json').then(r=>r.json());let L;try{L=(await rejs)[id]}catch(e){rejs=null;throw e}
+ const k=id+'-'+q;baliky[k]=baliky[k]||fetch('strany/'+k+'.bin').then(r=>{if(!r.ok)throw Error(k);return r.blob()});let b;try{b=await baliky[k]}catch(e){delete baliky[k];throw e}
+ let o=8;for(let i=z;i<n-1;i++)o+=L[i];return URL.createObjectURL(b.slice(o,o+L[n-1],'image/webp'))}
+async function obraz(c){if(!window.WEB)return zBaliku(c);const r=await fetch(c+'.bin');if(!r.ok)throw Error(c);const b=new Uint8Array(await r.arrayBuffer());return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},klic,b.slice(12))],{type:'image/webp'}))}
 /* záznam pro správce: fronta přežije i chvíli bez internetu */
 function posli(co){if(!form)return;const F=LS.g('cv-fronta')||[];F.push([jmeno||'Host',co,Date.now()]);LS.s('cv-fronta',F.slice(-100));vyprazdni()}
 let jede=false;async function vyprazdni(){if(jede||!form||!navigator.onLine)return;jede=true;try{let F=LS.g('cv-fronta')||[];while(F.length){const[j,c,t]=F[0],b=new URLSearchParams;b.set(form.jmeno,j);b.set(form.co,'Cvičebna '+new Date(t).toLocaleString('cs-CZ')+' | '+c);await fetch(form.url,{method:'POST',mode:'no-cors',body:b});F=(LS.g('cv-fronta')||[]).slice(1);LS.s('cv-fronta',F)}}catch(e){}jede=false}

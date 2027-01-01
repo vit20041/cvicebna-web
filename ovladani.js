@@ -177,7 +177,7 @@ function pokr(ven){const P=$('pokr'),otv=P.querySelector('.mpz')?.open;P.textCon
 const OBT=[['Každý den','Rozcvičky pro všechny. Vyber si cvičení podle své úrovně.',['edwards','clarke']],
  ['Začátečníci','První roky hraní. Jednoduché rytmy a malý rozsah.',['hejda','cornette1','cornette']],
  ['1. a 2. ročník konzervatoře','Základní etudy, zpěvný tón a jistá artikulace.',['kopprasch','vobaron34','rochut1']],
- ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','rochut2']],
+ ['3. a 4. ročník konzervatoře','Delší etudy, všechny tóniny a větší rozsah.',['vobaron40','rochut2','kopprasch5']],
  ['5. a 6. ročník konzervatoře','Nejtěžší etudy, tenorový a altový klíč.',['rochut3','sekvence','usak']]];
 function deskyPub(sl){pokr(!!sl);vpSl=sl;$('okna').classList.toggle('sl',!!sl);const V=$('okna'),G=$('vpg');G.textContent='';$('vpz').hidden=!sl&&!PUB.id;$('vpk').textContent=sl||(Vstup.profil.jmeno?'Co dnes, '+Vstup.profil.jmeno+'?':'Co budeš cvičit?');for(const e of document.querySelectorAll('.nas3,#zmeny'))e.hidden=!!sl;if(sl){$('inst').dataset.byl=$('inst').hidden?'':'1';$('inst').hidden=true}else if($('inst').dataset.byl)$('inst').hidden=false;
  const hot=p=>Object.keys(PO).filter(x=>x.startsWith(p.id+'/')).length;
@@ -197,7 +197,7 @@ function novinky(Z){Z=Z.filter(z=>z.kdy&&z.cas);if(!Z.length)throw 0;const D=$('
  const ul=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};let sk='';try{sk=localStorage.getItem('cv-novinky-skryt')||''}catch(e){}
  D.open=!sk;if(!sk)ul('cv-novinky',klic(Z[0]));D.ontoggle=()=>{ul('cv-novinky-skryt',D.open?'':'1');if(D.open){D.classList.remove('nov');ul('cv-novinky',klic(Z[0]))}D.querySelector('em').textContent=D.open?'Skrýt':'Zobrazit'};D.ontoggle()}
 {const na=(k)=>fetch('zmeny.json').then(r=>r.json()).then(Z=>{novinky(Z);try{localStorage.setItem('cv-zmeny',JSON.stringify(Z))}catch(e){}}).catch(()=>{if(k)return setTimeout(()=>na(k-1),3000);let Z=null;try{Z=JSON.parse(localStorage.getItem('cv-zmeny'))}catch(e){}Z?novinky(Z):$('zmeny').querySelector('small').textContent='Teď se nenačetly. Otevři přehled znovu, až budeš online.'});na(3)}
-async function otevriPub(id){stop();if(PUB.id!==id){PUB=await Vstup.data('publikace/'+id+'.json');CV=PUB.cviceni}s.pub=id;od=0;if(!CV.some(c=>c.id===s.cv))s.cv=CV[0].id;k=0;klicS='';stav();popisky();sazba();uloz()}
+async function otevriPub(id){stop();if(PUB.id!==id){PUB=await Vstup.data('publikace/'+id+'.json');CV=PUB.cviceni}s.pub=id;{const N=PUB.pro;if(N&&s.pred===undefined&&s.nastroj!==N){s.pred=s.nastroj;s.nastroj=N}else if(!N&&s.pred!==undefined){if(s.nastroj==='bas')s.nastroj=s.pred;delete s.pred}}od=0;if(!CV.some(c=>c.id===s.cv))s.cv=CV[0].id;k=0;klicS='';stav();popisky();sazba();uloz()}
 const vedle=d=>{const L=rada(),i=L.findIndex(c=>c.id===s.cv)+d;if(L[i])otevri(L[i].id)};$('cp').onclick=()=>vedle(-1);$('cd').onclick=()=>vedle(1);
 $('kdo').onclick=async()=>{stop();ladit(false);await Vstup.prepni();const c=s.cv,p=s.pub;nactiProfil();await vyberPub();if(H)H.st.mix=s.mix};
 /* postup a zpětná vazba */
@@ -241,7 +241,7 @@ $('plt').onclick=()=>{const z=document.body.classList.toggle('pult');$('plt').se
 /* návrat do aplikace po delší době: zase výběr */
 let pryc=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){pryc=Date.now();return}if(pryc&&Date.now()-pryc>20*6e4&&!(H&&H.hraje)&&$('vs').hidden&&$('okna').hidden&&$('nas').hidden&&!document.querySelector('dialog[open]')&&SEZ.length)vyberPub()});
 // stránka a skript musí být z jednoho nahrání; když nejsou, načte se stránka jednou znovu ze serveru
-if(window.WEB&&window.VER!=='1798804795'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
+if(window.WEB&&window.VER!=='1798806596'){let uz=1;try{uz=sessionStorage.getItem('cv-ver');sessionStorage.setItem('cv-ver','1')}catch(e){}if(!uz)fetch('./',{cache:'reload'}).then(()=>location.reload()).catch(()=>{})}
 if(window.WEB&&'serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* šipka zpět na telefonu: nejdřív zavře okno, pak vrátí na přehled, teprve z přehledu ukončí aplikaci */
 {const vr=()=>{const L=[];if(!$('vs').hidden||!SEZ.length)return L;if($('okna').hidden)L.push(()=>vyberPub());else if(vpSl)L.push(()=>deskyPub(null));if(!$('nas').hidden)L.push(()=>Nastroje.zavri());for(const d of document.querySelectorAll('dialog[open]'))L.push(()=>d.close());return L};
