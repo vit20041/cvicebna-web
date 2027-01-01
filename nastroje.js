@@ -43,7 +43,12 @@ function dron(m){const c=kon();if(!vl){const n=14,r=new Float32Array(n),i=new Fl
 let hraje=false;
 /* ---- metronom ---- */
 let mt=null,mn=0,mT=0,mg=null,bi=0,FR=[],tk=0;
-function klik(t,s){const c=ctx,o=c.createOscillator(),g=c.createGain(),f=[0,1500,2300,1000][s],v=[0,.55,1,.28][s];o.type='triangle';o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.035);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.001);g.gain.exponentialRampToValueAtTime(.0008,t+.07);o.connect(g).connect(mg);o.start(t);o.stop(t+.09)}
+/* dřevěné klepnutí jako z kyvadlového metronomu: krátký náraz a pár tlumených vlastních tónů dřeva; s: 1 doba, 2 těžká, 3 dělení */
+const DREVO={};function drevo(s){if(DREVO[s])return DREVO[s];const sr=44100,n=Math.round(sr*.13),b=new AudioBuffer({length:n,numberOfChannels:1,sampleRate:sr}),d=b.getChannelData(0),h=s===2?1.19:s===3?.94:1;
+ const M=[[620,.34,.021],[1130,.62,.016],[1720,1,.0125],[2510,.5,.008],[3640,.3,.005],[5230,.14,.003]];let r=s*7919+17,l=0,mx=0;const R=()=>(r=(r*16807)%2147483647)/1073741823.5-1;
+ for(let i=0;i<n;i++){const t=i/sr;let v=0;M.forEach(([f,a,z],k)=>{v+=a*Math.sin(2*Math.PI*f*h*t+k*1.3)*Math.exp(-t/(z*(s===2?1.25:1)))});const w=R();l+=.45*(w-l);v+=l*1.5*Math.exp(-t/.0016);v*=Math.min(1,t/.0004);d[i]=v;mx=Math.max(mx,Math.abs(v))}
+ for(let i=0;i<n;i++)d[i]/=mx;return DREVO[s]=b}
+function klik(t,s){const c=ctx,o=c.createBufferSource(),g=c.createGain();o.buffer=drevo(s);g.gain.value=[0,.62,1,.26][s];o.connect(g).connect(mg);o.start(t)}
 function metro(z){if(!z){clearInterval(mt);mt=null;cancelAnimationFrame(bi);if($('mh'))stavM();return}const c=kon();if(!mg){mg=c.createGain();mg.connect(c.destination)}mg.gain.value=(V.mh/100)**2*1.6;mT=c.currentTime+.08;mn=0;FR=[];metro.zakl=V.bpm;mt=setInterval(krokM,25);krokM();anim();stavM()}
 function krokM(){while(mT<ctx.currentTime+.14){const p=V.doby*V.del,i=mn%p,takt=Math.floor(mn/p),d=Math.floor(i/V.del),pod=i%V.del,[h,m]=V.ticho,tise=h>0&&m>0&&takt%(h+m)>=h;if(i===0&&mn>0&&V.zr[0]>0&&takt%V.zr[2]===0){V.bpm=Math.min(300,V.bpm+V.zr[0]);tempoM()}
   if(!tise){if(!pod){if(V.ak[d])klik(mT,V.ak[d])}else klik(mT,3)}if(!pod)FR.push([mT,d,tise]);mT+=60/V.bpm/V.del;mn++}}
@@ -72,5 +77,5 @@ function zal(z){for(const b of document.querySelectorAll('#nzal button'))b.setAt
 let hot=false,bd=null;
 function otevri(z){if(!hot){postav();hot=true}zal(z);$('nas').hidden=false;document.body.style.overflow='hidden';try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>bd=w).catch(()=>{})}catch(e){}}
 function zavri(){zavriMic();if(mt)metro(false);hraje=false;if(ctx)dron();$('nas').hidden=true;if($('okna').hidden)document.body.style.overflow='';if(bd){bd.release();bd=null}}
-return{otevri,zavri,vyska,mala,malaJede,_V:V}})();
+return{otevri,zavri,vyska,mala,malaJede,drevo,_V:V}})();
 if(typeof module!=='undefined')module.exports=Nastroje;
