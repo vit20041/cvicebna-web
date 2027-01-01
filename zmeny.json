@@ -1,5 +1,14 @@
 [
  {
+  "nazev": "Úšak: polohy u všech etud",
+  "co": [
+   "Všech 25 etud má čísla poloh přesně podle sešitu",
+   "Oprava: etuda 16, takt 60, poslední tón je c²"
+  ],
+  "kdy": "1. 1. 2027",
+  "cas": "16:23"
+ },
+ {
   "nazev": "Úšak: čísla poloh ze sešitu",
   "co": [
    "Etudy 12, 13 a 18–25 mají polohy přesně tam, kde je má sešit"
