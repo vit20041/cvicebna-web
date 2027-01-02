@@ -1,6 +1,6 @@
 /* Offline: stránka ze sítě (při výpadku z paměti), velké soubory a skripty s číslem verze z paměti.
-   Skripty mají v adrese ?v=1798843054, takže se nová stránka nikdy nespojí se starým skriptem. */
-const V='cvicebna-1798843054',D='cvicebna-data',S=['hudba.js','zvuk.js','nastroje.js','vstup.js','ovladani.js'].map(f=>f+'?v=1798843054');
+   Skripty mají v adrese ?v=1798858404, takže se nová stránka nikdy nespojí se starým skriptem. */
+const V='cvicebna-1798858404',D='cvicebna-data',S=['hudba.js','zvuk.js','nastroje.js','vstup.js','ovladani.js'].map(f=>f+'?v=1798858404');
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(V).then(c=>c.addAll(['./','index.html',...S,'manifest.webmanifest','ikona-192.png'].map(u=>new Request(u,{cache:'reload'})))))});
 // stará stránka a skripty z datové paměti pryč, platí jen sada uložená s touhle verzí
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V&&x!==D).map(x=>caches.delete(x)))).then(()=>caches.open(D)).then(async c=>{for(const r of await c.keys())if(/(\/|index\.html|\.js)$/.test(new URL(r.url).pathname)&&!/\/sazba\//.test(r.url))await c.delete(r)}).then(()=>self.clients.claim())));
